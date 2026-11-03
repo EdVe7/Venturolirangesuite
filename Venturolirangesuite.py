@@ -1,5 +1,3 @@
-
-
 """
 Zanardelli Range Suite — tracking allenamento (range, gioco corto, putting).
 UI mobile-first, persistenza Google Sheets (stesse colonne e secrets dell'originale).
@@ -33,22 +31,8 @@ st.set_page_config(
     page_icon="⛳",
     layout="wide",
     initial_sidebar_state="collapsed",
+    menu_items={"Get Help": None, "Report a bug": None, "About": None},
 )
-
-st.markdown("""
-    <style>
-    #MainMenu {visibility: hidden;} footer {visibility: hidden;} header {visibility: hidden;}
-    .stDeployButton {display:none;}
-    [data-testid="stToolbar"] {visibility: hidden !important;}
-    [data-testid="stDecoration"] {display: none !important;}
-    [data-testid="stStatusWidget"] {display: none !important;}
-    .stAppDeployButton {display: none !important;}
-    div[class*="viewerBadge"] {display: none !important;}
-    a[href*="streamlit.io"] {display: none !important; visibility: hidden !important;}
-    a[href*="github.com"] {display: none !important; visibility: hidden !important;}
-    </style>
-    """, unsafe_allow_html=True)
-
 
 BLACK = "#141414"
 BLACK_SOFT = "#3D3833"
@@ -80,7 +64,7 @@ CATEGORIES = {
     "PUTT": "Putting",
 }
 
-# Schema colonne foglio (ordine stabile per concat/update)
+# Schema colonne foglio (ordine stabile per concat/update) — NON MODIFICATO
 DATA_COLUMNS = [
     "User",
     "Date",
@@ -193,61 +177,49 @@ CLUBS_LONG = [
     "Chipper",
 ]
 CLUBS_SHORT = [
-    "LW",
-    "SW",
-    "GW",
-    "AW",
-    "PW",
-    "UW",
-    "46°",
-    "48°",
-    "50°",
-    "52°",
-    "54°",
-    "56°",
-    "58°",
-    "60°",
-    "62°",
+    "Putt",
     "64°",
-    "66°",
+    "62°",
+    "60°",
+    "58°",
+    "56°",
+    "54°",
+    "52°",
+    "50°",
+    "48°",
+    "PW",
     "9i",
     "8i",
     "7i",
     "6i",
     "5i",
-    "4i",
-    "3i",
-    "Chipper",
-    "Putter",
-    "3H",
-    "4H",
-    "5H",
-    "7W",
-    "5W",
+    "Hy/Legno",
 ]
 
 PERIOD_LABELS = [
     "Current session",
     "Last 7 days",
     "Last month",
+    "Last 3 months",
     "Last 6 months",
     "Last year",
     "Lifelong",
 ]
 
-# Tap grids — extra common distances mixed in, still tap-only.
-DIST_5M_0_50 = [0.0, 2.0, 3.0, 5.0, 7.0, 10.0, 12.0, 15.0, 18.0, 20.0, 22.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0]
-DIST_5M_5_50 = [2.0, 3.0, 5.0, 7.0, 10.0, 12.0, 15.0, 18.0, 20.0, 22.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0]
-DIST_5M_0_80 = [0.0, 2.0, 3.0, 5.0, 7.0, 10.0, 12.0, 15.0, 18.0, 20.0, 22.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 70.0, 80.0]
-DIST_5M_0_250 = [float(x) for x in range(0, 255, 5)]
-DIST_5M_5_500 = [float(x) for x in range(5, 555, 5)]
-DIST_LAT_SHORT = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 15.0, 20.0, 25.0]
+DIST_LAT_SHORT = [0.0, 0.3, 0.5, 0.8, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 15.0, 20.0, 25.0]
 DIST_LAT_RANGE = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 8.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 60.0, 80.0, 100.0]
-PUTT_START_DIST = [0.5, 0.8, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 15.0, 18.0, 20.0, 25.0, 30.0, 35.0]
-PUTT_END_DIST = [0.0, 0.15, 0.3, 0.45, 0.6, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 15.0, 20.0]
+DIST_5M_5_500 = [float(x) for x in range(5, 555, 5)]
+DIST_5M_0_250 = [float(x) for x in range(0, 255, 5)]
+SHORT_START_DIST = [
+    0.5, 0.8, 1.0, 1.2, 1.5, 1.8, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 10.0,
+    12.0, 15.0, 18.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0,
+]
+PUTT_START_DIST = [
+    0.3, 0.5, 0.8, 1.0, 1.2, 1.5, 1.8, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0,
+    9.0, 10.0, 12.0, 15.0, 18.0, 20.0, 25.0, 30.0, 35.0,
+]
 LIE_AFTER_RANGE = ["Fairway", "First cut", "Semi-rough", "Rough", "Bunker", "Fringe", "Green"]
 
-# Stored values stay as-is (same sheet). Buttons/help show English.
 UI_LABELS = {
     "Centro": "Centre",
     "Punta": "Toe",
@@ -285,7 +257,59 @@ UI_LABELS = {
     "Tee": "Tee",
 }
 
-CHART_PALETTE = [ORANGE, GOLD, TEAL, ACCENT_BLUE, SUCCESS_GREEN, SAGE, SAND, DUSTY_ROSE, GOLD_DARK]
+CHART_PALETTE = [
+    "#F25C19",
+    "#F4C430",
+    "#2EC4B6",
+    "#3D8BFF",
+    "#7DCF77",
+    "#C44569",
+    "#9B5DE5",
+    "#00BBF9",
+    "#F15BB5",
+    "#FEE440",
+]
+
+HELP_WHY = """
+**Perché esiste Zanardelli Range Suite**
+
+L'allenamento al range, nel gioco corto e sul green produce tanti colpi e pochi ricordi utili.
+Questa applicazione nasce per trasformare ogni sessione in dati confrontabili nel tempo:
+qualità del contatto, direzione, distanze, voto e reazione mentale, con un modello didattico
+di strokes gained.
+
+Non sostituisce un launch monitor: registra ciò che vedi e senti, in modo rapido, solo con tap.
+
+**Come funziona, in breve**
+1. Entri con il tuo ID atleta (i colpi restano sul foglio collegato).
+2. Scegli il settore (Range, gioco corto, putting) e inserisci il colpo a tap.
+3. La sessione è la **data di oggi**, in automatico: così la review per periodo (settimana, 3 mesi…) è pulita.
+4. In Review filtri periodo e settore; nel PDF scegli solo il periodo e ottieni tutti i settori.
+5. Medie, frequenze, torte e dispersioni mostrano bias e costanza, non un singolo colpo isolato.
+"""
+
+
+def copyright_html() -> str:
+    year = datetime.date.today().year
+    return (
+        "<div class='sn-footer'>"
+        f"© {year} Zanardelli Range Suite, inspired by Andrea Zanardelli, "
+        "Designed by Edoardo Venturoli<br>"
+        '<a href="https://www.zanardelligolf.com" target="_blank">www.zanardelligolf.com</a>'
+        "</div>"
+    )
+
+
+def copyright_plain() -> str:
+    year = datetime.date.today().year
+    return (
+        f"© {year} Zanardelli Range Suite, inspired by Andrea Zanardelli, "
+        "Designed by Edoardo Venturoli · www.zanardelligolf.com"
+    )
+
+
+def session_name_today() -> str:
+    return datetime.date.today().isoformat()
 
 
 def inject_styles() -> None:
@@ -293,15 +317,18 @@ def inject_styles() -> None:
         f"""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Sans:wght@600;700&display=swap');
-    #MainMenu {{visibility: hidden; height: 0;}}
+    #MainMenu {{visibility: hidden; height: 0; display: none !important;}}
     footer {{visibility: hidden; height: 0; display: none !important;}}
-    header {{visibility: hidden; height: 0;}}
-    header [data-testid="stHeader"] {{background: transparent; display: none !important;}}
-    .stDeployButton, .stAppDeployButton {{display: none !important;}}
-    [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {{
-        display: none !important; visibility: hidden !important;
+    header {{visibility: hidden; height: 0; display: none !important;}}
+    [data-testid="stHeader"] {{background: transparent; display: none !important; height: 0 !important;}}
+    [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"],
+    [data-testid="stHeaderActionElements"], [data-testid="stAppDeployButton"],
+    .stDeployButton, .stAppDeployButton, div[class*="stDeployButton"] {{
+        display: none !important; visibility: hidden !important; height: 0 !important;
     }}
-    div[class*="viewerBadge"], a[href*="streamlit.io"], a[href*="github.com"] {{
+    div[class*="viewerBadge"], a[href*="streamlit.io"], a[href*="streamlit.app"],
+    a[href*="github.com"], a[href*="python.org"],
+    [data-testid="stDecoration"] svg, .stApp [class*="stAppToolbar"] {{
         display: none !important; visibility: hidden !important; height: 0 !important;
     }}
     html, body, [class*="css"] {{
@@ -397,15 +424,6 @@ def inject_styles() -> None:
         transform: translateY(-2px) !important;
         box-shadow: 0 4px 0 #E8E0D4, 0 10px 22px rgba(240,138,36,0.22) !important;
     }}
-    .sn-big-btn > button {{
-        width: 100%;
-        min-height: 3.5rem;
-        font-size: 1.05rem;
-        border-radius: 16px;
-        background: {WHITE};
-        border: 1px solid #d7ddeb;
-        font-weight: 700;
-    }}
     .stButton > button[kind="primary"], .stDownloadButton > button {{
         min-height: 3.5rem !important;
         border-radius: 12px !important;
@@ -438,76 +456,12 @@ def inject_styles() -> None:
         border-top: 1px solid #E0E0E0;
         line-height: 1.6;
     }}
-    .sn-footer strong {{
-        color: #888888;
-        font-weight: 600;
-    }}
     .sn-footer a {{
         color: #9A9A9A !important;
-    }}
-    .sn-logo-caption {{
-        font-style: italic;
-        color: {MUTED};
-        font-weight: 600;
-        font-size: 0.9rem;
-        margin: 0;
     }}
     [data-testid="stSidebar"] {{
         background: linear-gradient(180deg, #fff7ef, #fffefc);
         border-right: 1px solid #e8ecf3;
-    }}
-    [data-testid="stSidebar"] * {{
-        color: {TEXT};
-    }}
-    [data-testid="stSidebar"] .stTextInput label,
-    [data-testid="stSidebar"] h1,
-    [data-testid="stSidebar"] h2,
-    [data-testid="stSidebar"] h3,
-    [data-testid="stSidebar"] p {{
-        color: {TEXT} !important;
-    }}
-    [data-testid="stSidebar"] div[data-baseweb="select"] > div,
-    [data-testid="stSidebar"] .stTextInput input {{
-        background: #fff !important;
-        color: {TEXT} !important;
-    }}
-    [data-testid="stSidebar"] .block-container {{
-        padding-top: 1rem;
-    }}
-    .sn-hero {{
-        background: linear-gradient(135deg, {WHITE} 0%, {ORANGE_LIGHT} 100%);
-        border: 1.5px solid {CARD_BORDER};
-        border-left: 5px solid {ORANGE};
-        border-radius: 14px;
-        padding: 16px 18px;
-        margin: 8px 0 16px 0;
-        box-shadow: 0 8px 24px rgba(20,20,20,0.08);
-    }}
-    .sn-hero-title {{
-        font-size: 1.08rem;
-        font-weight: 800;
-        color: {TEXT};
-        margin-bottom: 4px;
-    }}
-    .sn-hero-sub {{
-        color: {MUTED};
-        font-size: 0.9rem;
-        margin: 0;
-    }}
-    .sn-chip {{
-        display: inline-block;
-        background: {BLACK};
-        color: {WHITE};
-        border-radius: 6px;
-        padding: 5px 11px;
-        margin-right: 6px;
-        margin-top: 8px;
-        font-size: 0.78rem;
-        font-weight: 700;
-    }}
-    .sn-chip-alt {{
-        background: {GOLD};
-        color: {BLACK};
     }}
     .sn-panel {{
         background: {CARD_BG};
@@ -538,7 +492,7 @@ def inject_styles() -> None:
         padding-left: 10px;
     }}
     .sn-panel-title {{
-        font-family: 'Manrope', sans-serif;
+        font-family: 'IBM Plex Sans', sans-serif;
         font-size: 0.98rem;
         color: {TEXT};
         font-weight: 800;
@@ -548,6 +502,14 @@ def inject_styles() -> None:
         color: {MUTED};
         font-size: 0.86rem;
         margin: 0;
+    }}
+    .zrs-center-title {{
+        text-align: center;
+        font-family: 'IBM Plex Sans', sans-serif;
+        font-weight: 800;
+        font-size: 1.35rem;
+        margin: 0.4rem 0 0.8rem 0;
+        color: {BLACK};
     }}
 </style>
 """,
@@ -561,50 +523,37 @@ def ui_label(value: Any) -> str:
     return UI_LABELS.get(str(value), str(value))
 
 
-def brand_header(title: str | None = None) -> None:
-    c1, c2 = st.columns([1, 3])
-    with c1:
+def brand_logo(large: bool = True) -> None:
+    width_hint = 280 if large else 160
+    c1, c2, c3 = st.columns([1, 3, 1] if large else [2, 2, 2])
+    with c2:
         try:
-            st.image("logo.png", use_container_width=True)
+            st.image("logo.png", width=width_hint)
         except Exception:
             st.markdown(
-                f"<div style='font-size:1.6rem;font-weight:800;color:{GOLD};'>{APP_NAME}</div>",
+                f"<div class='zrs-center-title' style='color:{GOLD};'>{APP_NAME}</div>",
                 unsafe_allow_html=True,
             )
-    with c2:
-        if title:
-            st.markdown(f"### {title}")
+
+
+def centered_logo_with_help(help_text: str) -> None:
+    left, mid, right = st.columns([1, 6, 1])
+    with mid:
+        img_col, q_col = st.columns([8, 1])
+        with img_col:
+            try:
+                st.image("logo.png", use_container_width=True)
+            except Exception:
+                st.markdown(
+                    f"<div class='zrs-center-title' style='color:{GOLD};'>{APP_NAME}</div>",
+                    unsafe_allow_html=True,
+                )
+        with q_col:
+            help_icon(help_text)
 
 
 def brand_footer() -> None:
-    st.markdown(
-        (
-            "<div class='sn-footer'>"
-            f"© {datetime.date.today().year} Andrea Zanardelli · "
-            "Co-designed by Andrea Zanardelli and Edoardo Venturoli<br>"
-            '<a href="https://www.zanardelligolf.com" target="_blank">www.zanardelligolf.com</a>'
-            "</div>"
-        ),
-        unsafe_allow_html=True,
-    )
-
-
-def render_hero(title: str, subtitle: str, chips: list[str] | None = None) -> None:
-    chips_html = ""
-    if chips:
-        for i, c in enumerate(chips):
-            cls = "sn-chip sn-chip-alt" if i % 2 else "sn-chip"
-            chips_html += f"<span class='{cls}'>{c}</span>"
-    st.markdown(
-        (
-            "<div class='sn-hero'>"
-            f"<div class='sn-hero-title'>{title}</div>"
-            f"<p class='sn-hero-sub'>{subtitle}</p>"
-            f"{chips_html}"
-            "</div>"
-        ),
-        unsafe_allow_html=True,
-    )
+    st.markdown(copyright_html(), unsafe_allow_html=True)
 
 
 def render_panel(title: str, subtitle: str) -> None:
@@ -619,21 +568,8 @@ def render_panel(title: str, subtitle: str) -> None:
     )
 
 
-def render_command_header(page: str) -> None:
-    st.markdown(
-        (
-            "<div class='sn-panel'>"
-            f"<div class='sn-panel-title'>{APP_NAME} — Command Center</div>"
-            f"<p class='sn-panel-sub'>Sezione attiva: <b>{page}</b> · "
-            "UI ottimizzata per lettura rapida coach-atleta in campo.</p>"
-            "</div>"
-        ),
-        unsafe_allow_html=True,
-    )
-
-
 def help_icon(text: str) -> None:
-    with st.popover("❓"):
+    with st.popover("?"):
         st.markdown(text)
 
 
@@ -669,6 +605,12 @@ def chart_block(caption: str) -> None:
     st.markdown(f"<p class='zrs-chart-caption'>{caption}</p>", unsafe_allow_html=True)
 
 
+def _sorted_opts(options: list[Any], fmt: str | None) -> list[Any]:
+    if fmt == "m" or all(isinstance(o, (int, float)) for o in options):
+        return sorted(options, key=lambda x: float(x))
+    return list(options)
+
+
 def tap_grid(
     options: list[Any],
     key_prefix: str,
@@ -678,7 +620,7 @@ def tap_grid(
     next_step: int,
     fmt: str | None = None,
 ) -> None:
-    """Un tap = scelta + avanzamento step. Nessun input manuale."""
+    options = _sorted_opts(options, fmt)
     st.markdown('<div class="zrs-dist-grid">', unsafe_allow_html=True)
     cols = st.columns(cols_n)
     for i, opt in enumerate(options):
@@ -693,22 +635,30 @@ def tap_grid(
     st.markdown("</div>", unsafe_allow_html=True)
 
 
-def tap_grid_action(
-    options: list[Any],
-    key_prefix: str,
-    cols_n: int,
-    on_pick: Any,
-) -> None:
-    st.markdown('<div class="zrs-dist-grid">', unsafe_allow_html=True)
-    cols = st.columns(cols_n)
-    for i, opt in enumerate(options):
-        label = f"{float(opt):g} m" if isinstance(opt, float) and opt != int(opt) else (
-            f"{int(opt)} m" if isinstance(opt, (int, float)) else ui_label(opt)
-        )
-        if cols[i % cols_n].button(label, key=f"{key_prefix}_{i}", use_container_width=True):
-            on_pick(opt)
-            return
-    st.markdown("</div>", unsafe_allow_html=True)
+def end_distances_for_start(start_m: float, kind: str) -> list[float]:
+    """Distanze finali plausibili: fine grana sotto i 3 m, tetto ≈ partenza (niente 'più lunghi' irrealistici)."""
+    start_m = float(start_m)
+    fine = [0.0, 0.15, 0.3, 0.45, 0.6, 0.8, 1.0, 1.2, 1.5, 1.8, 2.0, 2.5, 3.0]
+    cap = start_m
+    if kind == "putt":
+        cap = min(start_m, start_m)  # non oltre la partenza
+    else:
+        cap = start_m  # un chip che finisce più lontano della partenza è improbabile
+    vals = [v for v in fine if v <= cap + 1e-9]
+    if cap > 3:
+        if kind == "putt":
+            step = 0.5 if cap <= 10 else 1.0
+            extra = list(np.arange(3.5, cap + 0.01, step))
+        else:
+            step = 1.0 if cap <= 20 else 2.0
+            extra = list(np.arange(4.0, cap + 0.01, step))
+        vals.extend(float(x) for x in extra if x <= cap + 1e-9)
+    if 0.0 not in vals:
+        vals.insert(0, 0.0)
+    if cap not in vals and cap > 0:
+        vals.append(round(cap, 2))
+    out = sorted({round(float(v), 2) for v in vals})
+    return out
 
 
 # =============================================================================
@@ -727,7 +677,6 @@ def _interp(x: float, xs: list[float], ys: list[float]) -> float:
 
 
 def expected_putts(distance_m: float) -> float:
-    """Colpi attesi PGA-style (approssimazione) da distanza in metri."""
     if distance_m <= 0:
         return 0.0
     xs = [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30]
@@ -736,7 +685,6 @@ def expected_putts(distance_m: float) -> float:
 
 
 def expected_short_hole(dist_m: float, lie: str) -> float:
-    """Colpi attesi fino alla buca dal gioco corto (non green)."""
     if dist_m <= 0:
         return 0.0
     lie_adj = {
@@ -756,7 +704,6 @@ def expected_short_hole(dist_m: float, lie: str) -> float:
 
 
 def expected_long_hole(dist_m: float, from_tee: bool) -> float:
-    """Approccio / tee: colpi attesi verso la buca prima/dopo il colpo."""
     if dist_m <= 0:
         return 0.0
     if from_tee:
@@ -769,9 +716,7 @@ def expected_long_hole(dist_m: float, from_tee: bool) -> float:
 
 
 def compute_sg_putt(start_m: float, end_m: float) -> float:
-    exp_before = expected_putts(start_m)
-    exp_after = expected_putts(end_m)
-    return float(exp_before - exp_after - 1.0)
+    return float(expected_putts(start_m) - expected_putts(end_m) - 1.0)
 
 
 def compute_sg_short(start_m: float, end_m: float, lie_s: str, lie_e: str) -> float:
@@ -780,20 +725,22 @@ def compute_sg_short(start_m: float, end_m: float, lie_s: str, lie_e: str) -> fl
             return expected_putts(d)
         return expected_short_hole(d, lie)
 
-    exp_before = exp_at(start_m, lie_s)
-    exp_after = exp_at(end_m, lie_e)
-    return float(exp_before - exp_after - 1.0)
+    return float(exp_at(start_m, lie_s) - exp_at(end_m, lie_e) - 1.0)
 
 
 def compute_sg_long(start_before_m: float, start_after_m: float, from_tee: bool, lie_after: str) -> float:
     exp_before = expected_long_hole(start_before_m, from_tee)
     use_fairway = lie_after.lower() == "fairway"
-    exp_after = expected_long_hole(start_after_m, from_tee=False) if use_fairway else expected_short_hole(start_after_m, lie_after)
+    exp_after = (
+        expected_long_hole(start_after_m, from_tee=False)
+        if use_fairway
+        else expected_short_hole(start_after_m, lie_after)
+    )
     return float(exp_before - exp_after - 1.0)
 
 
 # =============================================================================
-# Dati
+# Dati — connessione Google Sheets INVARIATA
 # =============================================================================
 @st.cache_data(ttl=10)
 def load_data() -> pd.DataFrame:
@@ -852,7 +799,7 @@ def run_splash_sequence() -> None:
                 st.image("logo.png", use_container_width=True)
             except Exception:
                 st.markdown(
-                    f"<h1 style='text-align:center;color:{GOLD};'>SUPERNOVA</h1>",
+                    f"<h1 style='text-align:center;color:{GOLD};'>{APP_NAME}</h1>",
                     unsafe_allow_html=True,
                 )
     time.sleep(1.5)
@@ -860,8 +807,8 @@ def run_splash_sequence() -> None:
 
 
 def login_screen() -> None:
-    brand_header("Accesso")
-    st.caption("Inserisci lo username per salvare i tuoi colpi sul foglio collegato.")
+    st.markdown("<br>", unsafe_allow_html=True)
+    centered_logo_with_help(HELP_WHY)
     u = st.text_input("Username / ID atleta", key="login_user").strip()
     privacy = st.checkbox(
         "Ho letto e accetto l'informativa privacy e il trattamento dei dati.",
@@ -899,9 +846,6 @@ def run_post_auth_logo() -> None:
     holder.empty()
 
 
-# =============================================================================
-# Helpers UI wizard
-# =============================================================================
 def reset_wizard() -> None:
     for k in list(st.session_state.keys()):
         if k.startswith("wz_"):
@@ -919,7 +863,6 @@ def lat_sign(direction: str, lateral_abs: float) -> float:
 
 
 def depth_sign(depth_m: float, label: str) -> float:
-    """Profondità: positivo = lungo, negativo = corto (optional convention)."""
     if label == "Corto del bersaglio":
         return -abs(depth_m)
     if label == "Lungo del bersaglio":
@@ -933,11 +876,17 @@ def filter_period(df: pd.DataFrame, session_name: str, period: str) -> pd.DataFr
     d = df.copy()
     today = datetime.date.today()
     if period in ("Current session", "Sessione corrente"):
-        return d[d["SessionName"] == session_name]
+        by_name = d[d["SessionName"].astype(str) == str(session_name)]
+        by_date = d[d["Date"] == today]
+        if not by_name.empty:
+            return by_name
+        return by_date
     if period in ("Last 7 days", "Ultimi 7 giorni"):
         return d[d["Date"] >= today - datetime.timedelta(days=7)]
     if period in ("Last month", "Ultimo mese"):
         return d[d["Date"] >= today - datetime.timedelta(days=30)]
+    if period in ("Last 3 months", "Ultimi 3 mesi"):
+        return d[d["Date"] >= today - datetime.timedelta(days=91)]
     if period in ("Last 6 months", "Ultimi 6 mesi"):
         return d[d["Date"] >= today - datetime.timedelta(days=182)]
     if period in ("Last year", "Ultimo anno"):
@@ -945,19 +894,40 @@ def filter_period(df: pd.DataFrame, session_name: str, period: str) -> pd.DataFr
     return d
 
 
-def plot_pie(df: pd.DataFrame, column: str, title: str, legend_help: str) -> None:
+def n_sessions(df: pd.DataFrame) -> int:
+    if df.empty:
+        return 1
+    dates = pd.to_datetime(df["Date"], errors="coerce").dropna()
+    n = int(dates.dt.date.nunique()) if hasattr(dates.dt, "date") else int(dates.nunique())
+    return max(n, 1)
+
+
+def most_frequent(series: pd.Series) -> str:
+    s = series.dropna().astype(str)
+    s = s[~s.isin(["", "nan", "None", "NaT"])]
+    if s.empty:
+        return "—"
+    return ui_label(s.mode().iloc[0])
+
+
+def _value_counts_series(df: pd.DataFrame, column: str) -> pd.Series:
     if df.empty or column not in df.columns:
-        st.info("Nessun dato per questo grafico.")
-        return
+        return pd.Series(dtype=int)
     if column == "Rating":
         s = pd.to_numeric(df[column], errors="coerce").dropna().astype(int).astype(str)
     else:
         s = df[column].astype(str)
     s = s.replace("nan", "(empty)").replace("", "(empty)")
+    s = s[s != "(empty)"]
     vc = s.value_counts()
     vc.index = [ui_label(i) for i in vc.index]
+    return vc
+
+
+def plot_pie(df: pd.DataFrame, column: str, title: str, legend_help: str) -> None:
+    vc = _value_counts_series(df, column)
     if vc.empty:
-        st.info("No category available.")
+        st.info("Nessun dato per questo grafico.")
         return
     st.markdown("<div class='zrs-chart-box'>", unsafe_allow_html=True)
     chart_block(legend_help)
@@ -965,20 +935,93 @@ def plot_pie(df: pd.DataFrame, column: str, title: str, legend_help: str) -> Non
         values=vc.values,
         names=vc.index,
         title=title,
-        hole=0.38,
+        hole=0.36,
         color_discrete_sequence=CHART_PALETTE,
     )
     fig.update_traces(textposition="inside", textinfo="percent+label")
-    fig.update_layout(uniformtext_minsize=10, uniformtext_mode="hide")
+    fig.update_layout(
+        uniformtext_minsize=10,
+        uniformtext_mode="hide",
+        height=520,
+        margin=dict(t=70, b=40, l=40, r=40),
+        legend=dict(orientation="h", y=-0.08),
+    )
     eng_chart_layout(fig, title)
-    fig.update_layout(margin=dict(t=70, b=56, l=48, r=48), height=460)
+    fig.update_layout(height=520)
     st.plotly_chart(fig, use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 
-def plot_dispersion(df: pd.DataFrame, title: str) -> None:
-    if df.empty:
+def plot_pie_series(vc: pd.Series, title: str, legend_help: str) -> None:
+    if vc is None or vc.empty:
+        st.info("Nessun dato per questo grafico.")
         return
+    st.markdown("<div class='zrs-chart-box'>", unsafe_allow_html=True)
+    chart_block(legend_help)
+    fig = px.pie(
+        values=vc.values,
+        names=[str(x) for x in vc.index],
+        title=title,
+        hole=0.36,
+        color_discrete_sequence=CHART_PALETTE,
+    )
+    fig.update_traces(textposition="inside", textinfo="percent+label")
+    eng_chart_layout(fig, title)
+    fig.update_layout(height=520, margin=dict(t=70, b=80, l=40, r=40), legend=dict(orientation="h", y=-0.08))
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
+def _axis_limits(vals: pd.Series, step: float) -> tuple[float, float]:
+    if vals.empty:
+        return -step, step
+    lo = np.floor(vals.min() / step) * step
+    hi = np.ceil(vals.max() / step) * step
+    if lo == hi:
+        lo -= step
+        hi += step
+    return float(lo), float(hi)
+
+
+def plot_dispersion_range_club(df: pd.DataFrame, club: str) -> None:
+    d = df.copy()
+    d["x_lateral_m"] = pd.to_numeric(d["Proximity_Lateral_m"], errors="coerce")
+    d["y_depth_m"] = pd.to_numeric(d["Proximity_Depth_m"], errors="coerce")
+    d = d.dropna(subset=["x_lateral_m", "y_depth_m"])
+    d = d[d["Club"].astype(str) == str(club)]
+    if d.empty:
+        return
+    st.markdown("<div class='zrs-chart-box'>", unsafe_allow_html=True)
+    chart_block(
+        f"Dispersione dall'alto — {club}. X = errore laterale (m, intervalli 5 m; + destra, − sinistra). "
+        "Y = errore di profondità (m, intervalli 20 m; + lungo, − corto). Incrocio assi = bersaglio."
+    )
+    fig = px.scatter(
+        d,
+        x="x_lateral_m",
+        y="y_depth_m",
+        color="Impact",
+        hover_data=["Rating", "Date"],
+        title=f"Dispersione — {club}",
+        labels={
+            "x_lateral_m": "Errore laterale (m)",
+            "y_depth_m": "Errore profondità (m)",
+        },
+        color_discrete_sequence=CHART_PALETTE,
+    )
+    fig.add_vline(x=0, line_dash="dash", line_color=GOLD, line_width=2)
+    fig.add_hline(y=0, line_dash="dash", line_color=GOLD, line_width=2)
+    xmin, xmax = _axis_limits(d["x_lateral_m"], 5)
+    ymin, ymax = _axis_limits(d["y_depth_m"], 20)
+    fig.update_xaxes(dtick=5, range=[xmin, xmax], zeroline=True)
+    fig.update_yaxes(dtick=20, range=[ymin, ymax], zeroline=True, scaleanchor=None)
+    eng_chart_layout(fig, f"Dispersione — {club}", "Errore laterale (m)", "Errore profondità (m)")
+    fig.update_layout(height=720, legend=dict(title=dict(text="Impatto")))
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
+def plot_dispersion_short(df: pd.DataFrame) -> None:
     d = df.copy()
     d["x_lateral_m"] = pd.to_numeric(d["Proximity_Lateral_m"], errors="coerce")
     d["y_depth_m"] = pd.to_numeric(d["Proximity_Depth_m"], errors="coerce")
@@ -986,285 +1029,261 @@ def plot_dispersion(df: pd.DataFrame, title: str) -> None:
     if d.empty:
         st.info("Aggiungi errore laterale e profondità per vedere la dispersione dall'alto.")
         return
+    d["Lie_End_l"] = d["Lie_End"].map(ui_label).fillna(d["Lie_End"].astype(str))
     st.markdown("<div class='zrs-chart-box'>", unsafe_allow_html=True)
     chart_block(
-        "Vista planimetrica: incrocio assi = bersaglio/buca. "
-        "Asse X = errore laterale (m); asse Y = errore profondità (m). Colore = bastone."
-    )
-    fig = px.scatter(
-        d,
-        x="x_lateral_m",
-        y="y_depth_m",
-        color="Club",
-        hover_data=["Impact", "Rating", "Date"],
-        title=title,
-        labels={
-            "x_lateral_m": "Laterale (m): sin ← 0 → des",
-            "y_depth_m": "Profondità (m): corto ← 0 → lungo",
-        },
-        color_discrete_sequence=CHART_PALETTE,
-    )
-    fig.add_vline(x=0, line_dash="dash", line_color=GOLD, line_width=2)
-    fig.add_hline(y=0, line_dash="dash", line_color=GOLD, line_width=2)
-    eng_chart_layout(fig, title, "Errore laterale (m)", "Errore profondità (m)")
-    st.plotly_chart(fig, use_container_width=True)
-    st.markdown("</div>", unsafe_allow_html=True)
-
-
-def putting_make_table(df_putt: pd.DataFrame) -> None:
-    """Bucket da 15 m in giù ogni 2 m."""
-    if df_putt.empty:
-        st.info("Nessun putt nel periodo.")
-        return
-    d = df_putt.copy()
-    d["sd"] = pd.to_numeric(d["Start_Dist_m"], errors="coerce")
-    d["ed"] = pd.to_numeric(d["End_Dist_m"], errors="coerce")
-    d = d.dropna(subset=["sd"])
-    rows = []
-    for hi in range(15, 0, -2):
-        lo = max(hi - 2, 0)
-        sub = d[(d["sd"] > lo) & (d["sd"] <= hi)]
-        n = len(sub)
-        made = int((sub["ed"].fillna(999) <= 0).sum())
-        pct = (made / n * 100.0) if n else 0.0
-        rows.append({"Fascia di partenza": f"{lo}–{hi} m", "Putt": n, "Realizzati": made, "% Made": pct})
-    out = pd.DataFrame(rows)
-    st.markdown("#### Tabella realizzazione putt per distanza di partenza")
-    st.caption(
-        "Percentuale di putt chiusi in buca al primo tentativo (distanza finale = 0 m), "
-        "raggruppati per ampiezza di 2 metri fino a 15 m."
-    )
-    st.dataframe(
-        out.style.format({"% Made": "{:.1f}%"}),
-        use_container_width=True,
-        hide_index=True,
-    )
-
-
-def sg_summary_table(df: pd.DataFrame, cat_key: str) -> None:
-    sub = df[df["Category"] == cat_key]
-    if sub.empty:
-        st.info("Nessuno strokes gained: dati assenti per questo settore.")
-        return
-    sg = pd.to_numeric(sub["Strokes_Gained"], errors="coerce").dropna()
-    if sg.empty:
-        st.info("Colonna strokes gained vuota per questo periodo.")
-        return
-    st.markdown("#### Riepilogo Strokes Gained (modello practice)")
-    st.caption(
-        "Valori positivi indicano un colpo migliore della media di riferimento usata dal modello "
-        "(approssimazione didattica, non ufficiale PGA)."
-    )
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Media SG", f"{sg.mean():+.3f}")
-    c2.metric("Totale SG", f"{sg.sum():+.3f}")
-    c3.metric("Colpi", f"{len(sg)}")
-    c4.metric("Migliore", f"{sg.max():+.3f}")
-    st.markdown("<div class='zrs-chart-box'>", unsafe_allow_html=True)
-    chart_block(
-        "Istogramma della distribuzione SG per colpo. "
-        "Barre a destra dello zero = colpi sopra il benchmark del modello practice."
-    )
-    hist = px.histogram(
-        sg,
-        nbins=20,
-        title="Distribuzione SG colpo per colpo",
-        labels={"value": "Strokes gained per colpo", "count": "Numero di colpi"},
-        color_discrete_sequence=[ORANGE],
-    )
-    hist.add_vline(x=0, line_dash="dash", line_color=BLACK_SOFT)
-    eng_chart_layout(hist, "Distribuzione SG colpo per colpo", "SG per colpo", "Frequenza")
-    hist.update_layout(showlegend=False)
-    st.plotly_chart(hist, use_container_width=True)
-    st.markdown("</div>", unsafe_allow_html=True)
-
-
-def satisfaction_breakdown(df: pd.DataFrame, cat_key: str) -> None:
-    sub = df[df["Category"] == cat_key]
-    if sub.empty:
-        return
-    plot_pie(
-        sub,
-        "Rating",
-        "Distribuzione voto colpo (1–5)",
-        "Legenda: percentuale di colpi per ogni voto di qualità auto-valutata.",
-    )
-    plot_pie(
-        sub,
-        "Mental_Reaction",
-        "Reazione mentale",
-        "Legenda: mix delle reazioni emotive/cognitive dichiarate dopo il colpo.",
-    )
-
-
-def trend_panel(df_sector: pd.DataFrame, sector_label: str) -> None:
-    if df_sector.empty:
-        return
-    d = df_sector.copy()
-    d["Date"] = pd.to_datetime(d["Date"], errors="coerce")
-    d = d.dropna(subset=["Date"])
-    if d.empty:
-        return
-    d["Rating"] = pd.to_numeric(d["Rating"], errors="coerce")
-    d["Strokes_Gained"] = pd.to_numeric(d["Strokes_Gained"], errors="coerce")
-    grp = (
-        d.groupby("Date", as_index=False)
-        .agg(
-            rating_mean=("Rating", "mean"),
-            sg_mean=("Strokes_Gained", "mean"),
-            shots=("Category", "count"),
-        )
-        .sort_values("Date")
-    )
-    grp["Day"] = grp["Date"].dt.strftime("%d/%m/%Y")
-    st.markdown("#### Trend giornaliero")
-    st.caption(
-        "Linea oro = voto medio; linea scura = strokes gained medio per giorno. "
-        "Serve a capire se la qualità sale o scende nel tempo."
-    )
-    st.markdown("<div class='zrs-chart-box'>", unsafe_allow_html=True)
-    chart_block(
-        "Andamento giornaliero: linea ocra = voto medio (1–5); linea scura = SG medio. "
-        "Due assi Y per confrontare qualità percepita ed efficienza statistica."
+        "Vista dall'alto sul target. Il disco verde è il green di riferimento; il punto nero è la buca. "
+        "Colore = lie finale. X/Y a intervalli di 5 m. + laterale = destra, + profondità = lungo."
     )
     fig = go.Figure()
-    fig.add_trace(
-        go.Scatter(
-            x=grp["Date"],
-            y=grp["rating_mean"],
-            mode="lines+markers",
-            name="Voto medio",
-            line=dict(color=GOLD, width=3),
-        )
+    fig.add_shape(
+        type="circle",
+        x0=-12, y0=-12, x1=12, y1=12,
+        fillcolor="rgba(76, 175, 80, 0.22)",
+        line=dict(color="#3D8B3D", width=2),
+        layer="below",
+    )
+    fig.add_shape(
+        type="circle",
+        x0=-15, y0=-15, x1=15, y1=15,
+        fillcolor="rgba(0,0,0,0)",
+        line=dict(color=SAND, width=1, dash="dash"),
+        layer="below",
     )
     fig.add_trace(
         go.Scatter(
-            x=grp["Date"],
-            y=grp["sg_mean"],
-            mode="lines+markers",
-            name="SG medio",
-            line=dict(color="#5c4a12", width=2),
-            yaxis="y2",
+            x=[0], y=[0], mode="markers",
+            marker=dict(size=10, color="#111"),
+            name="Buca / target",
         )
     )
-    eng_chart_layout(
-        fig,
-        f"Andamento performance — {sector_label}",
-        "Giorno",
-        "Voto medio (1-5)",
-    )
-    fig.update_layout(
-        yaxis2=dict(title="SG medio", overlaying="y", side="right", gridcolor="#E8E0D4"),
-    )
-    fig.update_xaxes(tickformat="%d/%m/%Y", hoverformat="%d/%m/%Y")
-    st.plotly_chart(fig, use_container_width=True)
-    st.markdown("</div>", unsafe_allow_html=True)
-
-
-def club_breakdown_table(df_sector: pd.DataFrame) -> None:
-    d = df_sector.copy()
-    if d.empty:
-        return
-    d["Rating"] = pd.to_numeric(d["Rating"], errors="coerce")
-    d["Strokes_Gained"] = pd.to_numeric(d["Strokes_Gained"], errors="coerce")
-    g = (
-        d.groupby("Club", as_index=False)
-        .agg(
-            Colpi=("Club", "count"),
-            Voto_medio=("Rating", "mean"),
-            SG_medio=("Strokes_Gained", "mean"),
+    for i, lie in enumerate(sorted(d["Lie_End_l"].unique())):
+        sub = d[d["Lie_End_l"] == lie]
+        fig.add_trace(
+            go.Scatter(
+                x=sub["x_lateral_m"],
+                y=sub["y_depth_m"],
+                mode="markers",
+                name=str(lie),
+                marker=dict(size=11, color=CHART_PALETTE[i % len(CHART_PALETTE)], line=dict(width=0.4, color="#333")),
+            )
         )
-        .sort_values(["Colpi", "Voto_medio"], ascending=[False, False])
-    )
-    if g.empty:
-        return
-    st.markdown("#### Ranking bastoni (nel filtro scelto)")
-    st.caption(
-        "Tabella sintetica per bastone: volume, voto medio e strokes gained medio."
-    )
-    st.dataframe(
-        g.style.format({"Voto_medio": "{:.2f}", "SG_medio": "{:+.3f}"}),
-        use_container_width=True,
-        hide_index=True,
-    )
-
-
-def sg_distance_table(df_sector: pd.DataFrame) -> None:
-    d = df_sector.copy()
-    d["Start_Dist_m"] = pd.to_numeric(d["Start_Dist_m"], errors="coerce")
-    d["Strokes_Gained"] = pd.to_numeric(d["Strokes_Gained"], errors="coerce")
-    d = d.dropna(subset=["Start_Dist_m", "Strokes_Gained"])
-    if d.empty:
-        return
-    bins = [0, 2, 5, 10, 20, 35, 50, 80, 130, 200, 600]
-    labels = ["0-2", "2-5", "5-10", "10-20", "20-35", "35-50", "50-80", "80-130", "130-200", "200+"]
-    d["Distance_Bucket"] = pd.cut(d["Start_Dist_m"], bins=bins, labels=labels, include_lowest=True, right=False)
-    g = (
-        d.groupby("Distance_Bucket", as_index=False)
-        .agg(Colpi=("Strokes_Gained", "count"), SG_medio=("Strokes_Gained", "mean"))
-        .dropna()
-    )
-    if g.empty:
-        return
-    st.markdown("#### Strokes gained per fascia distanza")
-    st.caption("Aiuta a capire in quali distanze perdi o guadagni colpi rispetto al benchmark usato.")
-    st.markdown("<div class='zrs-chart-box'>", unsafe_allow_html=True)
-    chart_block("SG medio per fascia di distanza iniziale. Verde = guadagno; rosso = perdita vs benchmark.")
-    fig = px.bar(
-        g,
-        x="Distance_Bucket",
-        y="SG_medio",
-        color="SG_medio",
-        color_continuous_scale="RdYlGn",
-        labels={"Distance_Bucket": "Fascia metri", "SG_medio": "SG medio"},
-        title="Efficienza SG per distanza iniziale",
-    )
-    fig.add_hline(y=0, line_dash="dash", line_color=BLACK_SOFT, line_width=2)
-    eng_chart_layout(fig, "Efficienza SG per distanza iniziale", "Fascia metri", "SG medio")
-    fig.update_layout(coloraxis_showscale=False)
-    st.plotly_chart(fig, use_container_width=True)
-    st.dataframe(g.style.format({"SG_medio": "{:+.3f}"}), use_container_width=True, hide_index=True)
-    st.markdown("</div>", unsafe_allow_html=True)
-
-
-def directional_bias_panel(df_sector: pd.DataFrame) -> None:
-    d = df_sector.copy()
-    d["x"] = pd.to_numeric(d["Proximity_Lateral_m"], errors="coerce")
-    d = d.dropna(subset=["x"])
-    if d.empty:
-        return
-    left = int((d["x"] < 0).sum())
-    right = int((d["x"] > 0).sum())
-    center = int((d["x"] == 0).sum())
-    total = len(d)
-    st.markdown("#### Directional bias")
-    st.caption("Share of shots left, on the aim line, or right of the line you picked.")
-    bias = pd.DataFrame(
-        {
-            "Direzione": ["Left", "On line", "Right"],
-            "Colpi": [left, center, right],
-            "Percentuale": [left / total * 100, center / total * 100, right / total * 100],
-        }
-    )
-    st.markdown("<div class='zrs-chart-box'>", unsafe_allow_html=True)
-    chart_block("Share of shots left, on line, or right of the aim line.")
-    fig = px.bar(
-        bias,
-        x="Direzione",
-        y="Percentuale",
-        text=bias["Percentuale"].map(lambda v: f"{v:.1f}%"),
-        color="Direzione",
-        color_discrete_map={"Left": DUSTY_ROSE, "On line": SUCCESS_GREEN, "Right": ACCENT_BLUE},
-        title="Bias laterale medio",
-    )
-    eng_chart_layout(fig, "Bias laterale medio", "Direzione", "% colpi")
-    fig.update_layout(showlegend=False)
+    xmin, xmax = _axis_limits(d["x_lateral_m"], 5)
+    ymin, ymax = _axis_limits(d["y_depth_m"], 5)
+    fig.update_xaxes(dtick=5, range=[min(xmin, -15), max(xmax, 15)], zeroline=True, title="Errore laterale (m)")
+    fig.update_yaxes(dtick=5, range=[min(ymin, -15), max(ymax, 15)], zeroline=True, title="Errore profondità (m)", scaleanchor="x", scaleratio=1)
+    eng_chart_layout(fig, "Dispersione dall'alto — short game", "Errore laterale (m)", "Errore profondità (m)")
+    fig.update_layout(height=720)
     st.plotly_chart(fig, use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 
 # =============================================================================
-# Wizard inserimento colpo — solo tap, nessun input manuale
+# Frame analitici (review + PDF)
+# =============================================================================
+def category_avg_frame(df_f: pd.DataFrame) -> pd.DataFrame:
+    if df_f.empty:
+        return pd.DataFrame()
+    d = df_f.copy()
+    d["Rating"] = pd.to_numeric(d["Rating"], errors="coerce")
+    d["Strokes_Gained"] = pd.to_numeric(d["Strokes_Gained"], errors="coerce")
+    sess = n_sessions(d)
+    rows = []
+    for cat, sub in d.groupby("Category", dropna=False):
+        n = len(sub)
+        rows.append(
+            {
+                "Categoria": CATEGORIES.get(str(cat), str(cat)),
+                "Colpi totali": n,
+                "Colpi per sessione": round(n / sess, 2),
+                "Media voto": pd.to_numeric(sub["Rating"], errors="coerce").mean(),
+                "Media SG": pd.to_numeric(sub["Strokes_Gained"], errors="coerce").mean(),
+                "Impatto più frequente": most_frequent(sub["Impact"]),
+                "Reazione mentale + frequente": most_frequent(sub["Mental_Reaction"]),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def club_means_frame(df_sector: pd.DataFrame) -> pd.DataFrame:
+    d = df_sector.copy()
+    if d.empty:
+        return pd.DataFrame()
+    d["Rating"] = pd.to_numeric(d["Rating"], errors="coerce")
+    d["Strokes_Gained"] = pd.to_numeric(d["Strokes_Gained"], errors="coerce")
+    d["Start_Dist_m"] = pd.to_numeric(d["Start_Dist_m"], errors="coerce")
+    d["Proximity_Depth_m"] = pd.to_numeric(d["Proximity_Depth_m"], errors="coerce")
+    d["Proximity_Lateral_m"] = pd.to_numeric(d["Proximity_Lateral_m"], errors="coerce")
+    g = (
+        d.groupby("Club", dropna=False)
+        .agg(
+            Colpi=("Club", "count"),
+            Media_voto=("Rating", "mean"),
+            Media_distanza_m=("Start_Dist_m", "mean"),
+            Media_SG=("Strokes_Gained", "mean"),
+            Media_profondita_m=("Proximity_Depth_m", "mean"),
+            Media_laterale_m=("Proximity_Lateral_m", "mean"),
+        )
+        .reset_index()
+        .sort_values("Club")
+    )
+    return g
+
+
+def club_freq_frame(df_sector: pd.DataFrame) -> pd.DataFrame:
+    d = df_sector.copy()
+    if d.empty:
+        return pd.DataFrame()
+    rows = []
+    for club, sub in d.groupby("Club", dropna=False):
+        rows.append(
+            {
+                "Club": club,
+                "Colpi": len(sub),
+                "Reazione mentale + frequente": most_frequent(sub["Mental_Reaction"]),
+                "Impatto + frequente": most_frequent(sub["Impact"]),
+                "Curvatura + frequente": most_frequent(sub["Curvature"]),
+                "Lie finale + frequente": most_frequent(sub["Lie_End"]),
+            }
+        )
+    return pd.DataFrame(rows).sort_values("Club") if rows else pd.DataFrame()
+
+
+def distance_avg_frame(df_sector: pd.DataFrame, step_m: float) -> pd.DataFrame:
+    d = df_sector.copy()
+    d["Start_Dist_m"] = pd.to_numeric(d["Start_Dist_m"], errors="coerce")
+    d["Proximity_Depth_m"] = pd.to_numeric(d["Proximity_Depth_m"], errors="coerce")
+    d["Proximity_Lateral_m"] = pd.to_numeric(d["Proximity_Lateral_m"], errors="coerce")
+    d = d.dropna(subset=["Start_Dist_m"])
+    if d.empty:
+        return pd.DataFrame()
+    lo = np.floor(d["Start_Dist_m"] / step_m) * step_m
+    d["Fascia"] = [f"{int(a)}–{int(a + step_m)} m" for a in lo]
+    d["_ord"] = lo
+    rows = []
+    for fascia, sub in d.groupby("Fascia", dropna=False):
+        rows.append(
+            {
+                "Fascia": fascia,
+                "_ord": sub["_ord"].iloc[0],
+                "Colpi": len(sub),
+                "Media impatto": most_frequent(sub["Impact"]),
+                "Media curvatura": most_frequent(sub["Curvature"]) if "Curvature" in sub.columns else "—",
+                "Media laterale m": sub["Proximity_Lateral_m"].mean(),
+                "Media frontale m": sub["Proximity_Depth_m"].mean(),
+            }
+        )
+    out = pd.DataFrame(rows).sort_values("_ord")
+    return out.drop(columns=["_ord"])
+
+
+def putting_dist_means_frame(df_putt: pd.DataFrame) -> pd.DataFrame:
+    d = df_putt.copy()
+    d["Start_Dist_m"] = pd.to_numeric(d["Start_Dist_m"], errors="coerce")
+    d["Rating"] = pd.to_numeric(d["Rating"], errors="coerce")
+    d["Strokes_Gained"] = pd.to_numeric(d["Strokes_Gained"], errors="coerce")
+    d["End_Dist_m"] = pd.to_numeric(d["End_Dist_m"], errors="coerce")
+    d = d.dropna(subset=["Start_Dist_m"])
+    if d.empty:
+        return pd.DataFrame()
+    lo = np.floor(d["Start_Dist_m"])
+    d["Fascia"] = [f"{int(a)}–{int(a + 1)} m" for a in lo]
+    d["_ord"] = lo
+    g = (
+        d.groupby(["Fascia", "_ord"], dropna=False)
+        .agg(
+            Colpi=("Start_Dist_m", "count"),
+            Media_voto=("Rating", "mean"),
+            Media_distanza_m=("Start_Dist_m", "mean"),
+            Media_SG=("Strokes_Gained", "mean"),
+            Media_finale_m=("End_Dist_m", "mean"),
+        )
+        .reset_index()
+        .sort_values("_ord")
+    )
+    return g.drop(columns=["_ord"])
+
+
+def putting_dist_freq_frame(df_putt: pd.DataFrame) -> pd.DataFrame:
+    d = df_putt.copy()
+    d["Start_Dist_m"] = pd.to_numeric(d["Start_Dist_m"], errors="coerce")
+    d = d.dropna(subset=["Start_Dist_m"])
+    if d.empty:
+        return pd.DataFrame()
+    lo = np.floor(d["Start_Dist_m"])
+    d["Fascia"] = [f"{int(a)}–{int(a + 1)} m" for a in lo]
+    d["_ord"] = lo
+    rows = []
+    for (fascia, ord_), sub in d.groupby(["Fascia", "_ord"], dropna=False):
+        rows.append(
+            {
+                "Fascia": fascia,
+                "_ord": ord_,
+                "Colpi": len(sub),
+                "Impatto + frequente": most_frequent(sub["Impact"]),
+                "Traiettoria + frequente": most_frequent(sub["Trajectory"]),
+                "Reazione mentale + frequente": most_frequent(sub["Mental_Reaction"]),
+            }
+        )
+    return pd.DataFrame(rows).sort_values("_ord").drop(columns=["_ord"])
+
+
+def putting_make_session_frame(df_putt: pd.DataFrame) -> pd.DataFrame:
+    if df_putt.empty:
+        return pd.DataFrame()
+    d = df_putt.copy()
+    d["sd"] = pd.to_numeric(d["Start_Dist_m"], errors="coerce")
+    d["ed"] = pd.to_numeric(d["End_Dist_m"], errors="coerce")
+    d = d.dropna(subset=["sd"])
+    sess = n_sessions(d)
+    edges = [0, 1, 3, 5, 7, 9, 11, 15, 20, 25, 10_000]
+    labels = ["<1", "1–3", "3–5", "5–7", "7–9", "9–11", "11–15", "15–20", "20–25", ">25"]
+    d["Fascia"] = pd.cut(d["sd"], bins=edges, labels=labels, right=False, include_lowest=True)
+    rows = []
+    for lab in labels:
+        sub = d[d["Fascia"] == lab]
+        n = len(sub)
+        made = int((sub["ed"].fillna(999) <= 0.05).sum())
+        pct = (made / n * 100.0) if n else 0.0
+        rows.append(
+            {
+                "Intervallo partenza": f"{lab} m",
+                "Putt medi / sessione": round(n / sess, 2),
+                "Realizzati totali": made,
+                "Realizzati medi / sessione": round(made / sess, 2),
+                "% fatti": pct,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def _fmt_num(v: Any, kind: str = "num2") -> str:
+    if v is None or (isinstance(v, float) and np.isnan(v)) or pd.isna(v):
+        return "—"
+    try:
+        if kind == "sg":
+            return f"{float(v):+.3f}"
+        if kind == "pct":
+            return f"{float(v):.1f}%"
+        if kind == "int":
+            return str(int(v))
+        return f"{float(v):.2f}"
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def show_df(df: pd.DataFrame, fmt: dict[str, str] | None = None) -> None:
+    if df is None or df.empty:
+        st.info("Nessun dato per questa tabella.")
+        return
+    styler = df.style
+    if fmt:
+        styler = styler.format(fmt, na_rep="—")
+    st.dataframe(styler, use_container_width=True, hide_index=True)
+
+
+# =============================================================================
+# Wizard inserimento
 # =============================================================================
 def _save_and_reset(row: dict[str, Any], msg: str) -> None:
     save_shot(row)
@@ -1279,7 +1298,7 @@ def wizard_range(session_name: str, user: str) -> None:
     shot: dict[str, Any] = st.session_state.setdefault("wz_payload", {})
 
     if step == 0:
-        section_heading("Bastone", "Tap sul bastone usato. Griglia ampia per scelta rapida.")
+        section_heading("Bastone", "Tap sul bastone usato.")
         tap_grid(CLUBS_LONG, "cl", 6, shot, "Club", 1)
     elif step == 1:
         section_heading("Impatto", "Zona di contatto dichiarata sul colpo.")
@@ -1297,7 +1316,7 @@ def wizard_range(session_name: str, user: str) -> None:
         section_heading("Direzione vs bersaglio", "Posizione rispetto alla linea di punteria.")
         tap_grid(LONG_DIR, "dir", 1, shot, "Direction_LR", 4)
     elif step == 4:
-        section_heading("Errore laterale (m)", "Metri assoluti a destra/sinistra. Il segno segue la direzione scelta.")
+        section_heading("Errore laterale (m)", "Metri assoluti a destra/sinistra, in ordine crescente. Il segno segue la direzione scelta.")
         st.markdown('<div class="zrs-dist-grid">', unsafe_allow_html=True)
         cols = st.columns(6)
         for i, val in enumerate(DIST_LAT_RANGE):
@@ -1314,7 +1333,7 @@ def wizard_range(session_name: str, user: str) -> None:
                 st.session_state["wz_step"] = 6
                 st.rerun()
     elif step == 6:
-        section_heading("Profondità — metri", "Tap sui metri di errore in profondità.")
+        section_heading("Profondità — metri", "Tap sui metri di errore in profondità (ordine crescente).")
         st.markdown('<div class="zrs-dist-grid">', unsafe_allow_html=True)
         cols = st.columns(6)
         for i, val in enumerate(DIST_LAT_RANGE):
@@ -1343,10 +1362,10 @@ def wizard_range(session_name: str, user: str) -> None:
                 st.session_state["wz_step"] = 10
                 st.rerun()
     elif step == 10:
-        section_heading("Distanza dalla buca PRIMA del colpo", "Griglia ogni 5 m — tap per selezionare.")
+        section_heading("Distanza dalla buca PRIMA del colpo", "Griglia crescente ogni 5 m.")
         tap_grid(DIST_5M_5_500, "rhss", 6, shot, "Hole_Dist_Start_m", 11, fmt="m")
     elif step == 11:
-        section_heading("Distanza dalla buca DOPO il colpo", "Griglia ogni 5 m — tap per selezionare.")
+        section_heading("Distanza dalla buca DOPO il colpo", "Griglia crescente ogni 5 m.")
         tap_grid(DIST_5M_0_250, "rhse", 6, shot, "Hole_Dist_End_m", 12, fmt="m")
     elif step == 12:
         section_heading("Lie dopo il colpo", "Tap per salvare — ultimo passo.")
@@ -1357,6 +1376,9 @@ def wizard_range(session_name: str, user: str) -> None:
                 hole_end = float(shot["Hole_Dist_End_m"])
                 from_tee = shot.get("Lie_Long") == "Tee"
                 sg = compute_sg_long(hole_start, hole_end, from_tee, opt)
+                lat = shot.get("Proximity_Lateral_m")
+                if lat is None and shot.get("_lat_abs") is not None:
+                    lat = lat_sign(str(shot.get("Direction_LR", "")), float(shot["_lat_abs"]))
                 _save_and_reset(
                     {
                         "User": user,
@@ -1371,7 +1393,7 @@ def wizard_range(session_name: str, user: str) -> None:
                         "Lie_Start": shot.get("Lie_Long", ""),
                         "Lie_End": opt,
                         "Direction_LR": shot.get("Direction_LR", ""),
-                        "Proximity_Lateral_m": shot.get("Proximity_Lateral_m", np.nan),
+                        "Proximity_Lateral_m": lat if lat is not None else np.nan,
                         "Proximity_Depth_m": shot.get("Proximity_Depth_m", np.nan),
                         "Start_Dist_m": hole_start,
                         "End_Dist_m": hole_end,
@@ -1395,17 +1417,22 @@ def wizard_short(session_name: str, user: str) -> None:
     shot: dict[str, Any] = st.session_state.setdefault("wz_payload", {})
 
     if step == 0:
-        section_heading("Bastone", "Tap sul wedge/ferro usato.")
+        section_heading("Bastone", "Putt, wedge in gradi, ferri e Hy/Legno.")
         tap_grid(CLUBS_SHORT, "scl", 4, shot, "Club", 1)
     elif step == 1:
-        section_heading("Distanza iniziale dalla buca", "Ogni 5 m — tap per avanzare.")
-        tap_grid(DIST_5M_5_50, "sds", 6, shot, "Start_Dist_m", 2, fmt="m")
+        section_heading("Distanza iniziale dalla buca", "Più valori sotto i 3 m; ordine crescente.")
+        tap_grid(SHORT_START_DIST, "sds", 6, shot, "Start_Dist_m", 2, fmt="m")
     elif step == 2:
         section_heading("Lie iniziale", "Da dove parte la palla.")
         tap_grid(SHORT_LIE_START, "sls", 3, shot, "Lie_Start", 3)
     elif step == 3:
-        section_heading("Distanza finale dalla buca", "Ogni 5 m — 0 = in buca.")
-        tap_grid(DIST_5M_0_80, "sde", 6, shot, "End_Dist_m", 4, fmt="m")
+        start_m = float(shot.get("Start_Dist_m", 10))
+        ends = end_distances_for_start(start_m, "short")
+        section_heading(
+            "Distanza finale dalla buca",
+            f"Opzioni fino a {start_m:g} m (non oltre la partenza). 0 m = in buca.",
+        )
+        tap_grid(ends, "sde", 6, shot, "End_Dist_m", 4, fmt="m")
     elif step == 4:
         section_heading("Lie finale", "Dove finisce la palla.")
         tap_grid(SHORT_LIE_END, "sle", 3, shot, "Lie_End", 5)
@@ -1422,7 +1449,7 @@ def wizard_short(session_name: str, user: str) -> None:
         section_heading("Direzione vs buca", "Linea rispetto alla bandiera.")
         tap_grid(SHORT_DIR, "sdir", 1, shot, "Direction_LR", 7)
     elif step == 7:
-        section_heading("Errore laterale (m)", "Metri assoluti dx/sx dalla buca.")
+        section_heading("Errore laterale (m)", "Metri assoluti dx/sx dalla buca, crescenti.")
         st.markdown('<div class="zrs-dist-grid">', unsafe_allow_html=True)
         cols = st.columns(6)
         for i, val in enumerate(DIST_LAT_SHORT):
@@ -1439,7 +1466,7 @@ def wizard_short(session_name: str, user: str) -> None:
                 st.session_state["wz_step"] = 9
                 st.rerun()
     elif step == 9:
-        section_heading("Profondità — metri", "Tap metri corto/lungo.")
+        section_heading("Profondità — metri", "Tap metri corto/lungo, ordine crescente.")
         conv = {"In linea": "In linea col bersaglio", "Corto": "Corto del bersaglio", "Lungo": "Lungo del bersaglio"}
         st.markdown('<div class="zrs-dist-grid">', unsafe_allow_html=True)
         cols = st.columns(6)
@@ -1504,35 +1531,23 @@ def wizard_putt(session_name: str, user: str) -> None:
     shot: dict[str, Any] = st.session_state.setdefault("wz_payload", {})
 
     if step == 0:
-        section_heading("Distanza iniziale putt", "Tap distanza dalla buca.")
-        st.markdown('<div class="zrs-dist-grid">', unsafe_allow_html=True)
-        cols = st.columns(5)
-        for i, val in enumerate(PUTT_START_DIST):
-            if cols[i % 5].button(f"{val:g} m", key=f"ps{i}", use_container_width=True):
-                shot["Start_Dist_m"] = float(val)
-                st.session_state["wz_step"] = 1
-                st.rerun()
-        st.markdown("</div>", unsafe_allow_html=True)
+        section_heading("Distanza iniziale putt", "Più valori sotto i 3 m, ordine crescente.")
+        tap_grid(PUTT_START_DIST, "ps", 5, shot, "Start_Dist_m", 1, fmt="m")
     elif step == 1:
-        section_heading("Distanza finale", "0 m = putt chiuso in buca.")
-        st.markdown('<div class="zrs-dist-grid">', unsafe_allow_html=True)
-        cols = st.columns(6)
-        for i, val in enumerate(PUTT_END_DIST):
-            if cols[i % 6].button(f"{val:g} m", key=f"pe{i}", use_container_width=True):
-                shot["End_Dist_m"] = float(val)
-                st.session_state["wz_step"] = 2
-                st.rerun()
-        st.markdown("</div>", unsafe_allow_html=True)
+        start_m = float(shot.get("Start_Dist_m", 3))
+        ends = end_distances_for_start(start_m, "putt")
+        section_heading("Distanza finale", f"0 m = in buca. Massimo {start_m:g} m (non oltre la partenza).")
+        tap_grid(ends, "pe", 6, shot, "End_Dist_m", 2, fmt="m")
     elif step == 2:
         section_heading("Impatto sulla faccia", "Zona di contatto sul putter.")
         tap_grid(PUTT_IMPACT, "pi", 2, shot, "Impact", 3)
     elif step == 3:
-        section_heading("Traiettoria", "Rotazione della palla.")
+        section_heading("Traiettoria", "Un putt è dritto, push o pull — niente draw/fade.")
         cols = st.columns(3)
         for i, opt in enumerate(PUTT_TRAJ):
             if cols[i].button(opt, key=f"pt{i}", use_container_width=True):
                 shot["Trajectory"] = opt
-                shot["Curvature"] = opt
+                shot["Curvature"] = ""
                 st.session_state["wz_step"] = 4
                 st.rerun()
     elif step == 4:
@@ -1560,7 +1575,7 @@ def wizard_putt(session_name: str, user: str) -> None:
                         "Category": "PUTT",
                         "Club": "Putter",
                         "Impact": shot.get("Impact", ""),
-                        "Curvature": shot.get("Curvature", ""),
+                        "Curvature": "",
                         "Trajectory": shot.get("Trajectory", ""),
                         "Lie_Start": "Green",
                         "Lie_End": "Green",
@@ -1582,29 +1597,143 @@ def wizard_putt(session_name: str, user: str) -> None:
         reset_wizard()
         st.rerun()
 
+
 # =============================================================================
 # Review
 # =============================================================================
+def review_averages_block(df_f: pd.DataFrame) -> None:
+    section_heading(
+        "Average Session Data",
+        "Per ogni settore: volume, ritmo per sessione (una sessione = un giorno), "
+        "voto medio, SG medio, impatto e reazione mentale più frequenti.",
+    )
+    avg = category_avg_frame(df_f)
+    show_df(
+        avg,
+        {
+            "Colpi per sessione": "{:.2f}",
+            "Media voto": "{:.2f}",
+            "Media SG": "{:+.3f}",
+        },
+    )
+
+
+def review_long_short_block(dsec: pd.DataFrame, sector: str) -> None:
+    is_short = sector == "SHORT"
+    title = "Long game-Range" if sector == "RANGE" else "Short game (<50 m)"
+    st.markdown(f"<div class='zrs-center-title'>{title}</div>", unsafe_allow_html=True)
+
+    section_heading(
+        "Medie per bastone",
+        "Colpi, voto, distanza media di partenza, SG, profondità media vs target "
+        "(+ lungo / − corto) e laterale medio (+ destra / − sinistra).",
+    )
+    means = club_means_frame(dsec)
+    show_df(
+        means,
+        {
+            "Media_voto": "{:.2f}",
+            "Media_distanza_m": "{:.1f}",
+            "Media_SG": "{:+.3f}",
+            "Media_profondita_m": "{:+.2f}",
+            "Media_laterale_m": "{:+.2f}",
+        },
+    )
+
+    section_heading(
+        "Frequenze per bastone",
+        "Valori più ripetuti: reazione mentale, impatto, curvatura, lie finale.",
+    )
+    freq = club_freq_frame(dsec)
+    if is_short:
+        freq = freq.drop(columns=["Curvatura + frequente"], errors="ignore")
+    show_df(freq)
+
+    step = 5 if is_short else 10
+    section_heading(
+        f"Medie per distanza ({step} m)",
+        "Impatto e curvatura tipici (moda) più errore laterale e frontale medi nella fascia.",
+    )
+    dist = distance_avg_frame(dsec, step)
+    if is_short:
+        dist = dist.drop(columns=["Media curvatura"], errors="ignore")
+    show_df(
+        dist,
+        {"Media laterale m": "{:+.2f}", "Media frontale m": "{:+.2f}"},
+    )
+
+    st.markdown("#### Grafici a torta")
+    plot_pie_series(dsec.groupby("Club").size().sort_index(), "Colpi per bastone", "Quota di colpi per ciascun bastone.")
+    plot_pie(dsec, "Impact", "Impatto", "Ripartizione degli impatti dichiarati.")
+    if not is_short:
+        plot_pie(dsec, "Curvature", "Curvatura", "Forma di volo più frequente.")
+    plot_pie(dsec, "Mental_Reaction", "Reazione mentale", "Mix delle reazioni dopo il colpo.")
+    plot_pie(dsec, "Lie_End", "Lie finale", "Dove finisce la palla più spesso.")
+    plot_pie(dsec, "Rating", "Voto", "Distribuzione del voto 1–5.")
+    if not dist.empty:
+        plot_pie_series(dist.set_index("Fascia")["Colpi"], "Colpi per fascia distanza", "Volume per intervallo di partenza.")
+
+    if is_short:
+        section_heading("Dispersione dall'alto", "Green schematico + lie finale. Intervalli 5 m su entrambi gli assi.")
+        plot_dispersion_short(dsec)
+    else:
+        section_heading(
+            "Dispersione per bastone",
+            "Un grafico grande per bastone. X ogni 5 m, Y ogni 20 m. Colore = impatto.",
+        )
+        clubs = sorted(dsec["Club"].dropna().astype(str).unique())
+        for cl in clubs:
+            plot_dispersion_range_club(dsec, cl)
+
+
+def review_putting_block(dsec: pd.DataFrame) -> None:
+    st.markdown("<div class='zrs-center-title'>Putting</div>", unsafe_allow_html=True)
+    section_heading(
+        "Medie per distanza (1 m)",
+        "Solo per fascia di partenza, non per bastone. Media voto, distanza, SG e residuo finale.",
+    )
+    show_df(
+        putting_dist_means_frame(dsec),
+        {
+            "Media_voto": "{:.2f}",
+            "Media_distanza_m": "{:.2f}",
+            "Media_SG": "{:+.3f}",
+            "Media_finale_m": "{:.2f}",
+        },
+    )
+    section_heading(
+        "Frequenze per distanza",
+        "Impatto, traiettoria (dritta/push/pull) e reazione mentale più frequenti per fascia.",
+    )
+    show_df(putting_dist_freq_frame(dsec))
+    st.markdown("#### Grafici a torta")
+    plot_pie(dsec, "Impact", "Impatto sulla faccia", "Zona di contatto sul putter.")
+    plot_pie(dsec, "Trajectory", "Traiettoria", "Dritta, push o pull — un putt non ha draw.")
+    plot_pie(dsec, "Mental_Reaction", "Reazione mentale", "Reazione dopo il putt.")
+    plot_pie(dsec, "Rating", "Voto", "Distribuzione voto 1–5.")
+    pm = putting_dist_means_frame(dsec)
+    if not pm.empty:
+        plot_pie_series(pm.set_index("Fascia")["Colpi"], "Colpi per fascia (1 m)", "Volume putting per metro di partenza.")
+    section_heading(
+        "Realizzazione per intervallo",
+        "Putt medi a sessione, realizzati totali e medi, percentuale fatti (distanza finale ≈ 0 m).",
+    )
+    mk = putting_make_session_frame(dsec)
+    show_df(mk, {"Putt medi / sessione": "{:.2f}", "Realizzati medi / sessione": "{:.2f}", "% fatti": "{:.1f}%"})
+
+
 def review_panel(user: str, session_name: str) -> None:
     df_all = load_data()
     df_u = df_all[df_all["User"] == user]
-    c_h1, c_h2 = st.columns([10, 1])
-    with c_h1:
-        render_hero(
-            "Review performance",
-            "Tabelle in alto (dati grezzi) + grafici analitici sotto. Usa i ? per leggere ogni sezione.",
-            ["Tabelle", "Grafici", "Strokes Gained", "Trend"],
-        )
-    with c_h2:
+    top, q = st.columns([11, 1])
+    with top:
+        st.markdown("<div class='zrs-center-title'>Review</div>", unsafe_allow_html=True)
+    with q:
         help_icon(
-            "**Come leggere la review:** filtra periodo e settore. "
-            "Le tabelle mostrano i dati colpo per colpo; i grafici evidenziano pattern e bias."
+            "**Review:** scegli il periodo e il settore. "
+            "Le tabelle sono medie e frequenze (non il dettaglio orario). "
+            "Una sessione = un giorno di pratica. I ? accanto ai titoli spiegano ogni blocco."
         )
-    st.markdown("### Review — statistiche")
-    render_panel(
-        "Filtro analisi",
-        "Scegli prima periodo e settore. La dashboard sotto si aggiorna in tempo reale.",
-    )
     period = st.selectbox("Periodo", PERIOD_LABELS, key="rev_period")
     df_f = filter_period(df_u, session_name, period)
     sector = st.radio(
@@ -1617,421 +1746,181 @@ def review_panel(user: str, session_name: str) -> None:
     dsec = df_f[df_f["Category"] == sector]
     st.caption(
         f"Utente **{user}** · periodo **{period}** · settore **{CATEGORIES[sector]}** · "
-        f"n = **{len(dsec)}** colpi."
+        f"**{len(dsec)}** colpi registrati."
     )
-
-    if dsec.empty:
+    if df_f.empty:
         st.info("Nessun colpo in questo filtro.")
         brand_footer()
         return
 
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Colpi registrati", len(dsec))
-    rmean = pd.to_numeric(dsec["Rating"], errors="coerce").mean()
-    m2.metric("Voto medio", f"{rmean:.2f}" if pd.notna(rmean) else "—")
-    sg_series = pd.to_numeric(dsec["Strokes_Gained"], errors="coerce").dropna()
-    m3.metric("SG medio", f"{sg_series.mean():+.3f}" if len(sg_series) else "—")
-
-    st.markdown("#### Tabelle schematiche di review")
-    shots_cols = [
-        "Date",
-        "Time",
-        "SessionName",
-        "Category",
-        "Club",
-        "Impact",
-        "Curvature",
-        "Trajectory",
-        "Direction_LR",
-        "Proximity_Lateral_m",
-        "Proximity_Depth_m",
-        "Rating",
-        "Strokes_Gained",
-    ]
-    shots_table = (
-        dsec[[c for c in shots_cols if c in dsec.columns]]
-        .sort_values(by=["Date", "Time"], ascending=False)
-        .reset_index(drop=True)
-    )
-    st.caption("Dettaglio colpo per colpo (settore selezionato).")
-    st.dataframe(shots_table, use_container_width=True, hide_index=True)
-
-    avg_by_cat = (
-        df_f.groupby("Category", dropna=False)
-        .agg(
-            Colpi=("Rating", "count"),
-            Media_Voto=("Rating", "mean"),
-            Media_SG=("Strokes_Gained", "mean"),
-        )
-        .reset_index()
-    )
-    avg_by_cat["Category"] = avg_by_cat["Category"].map(CATEGORIES).fillna(avg_by_cat["Category"])
-    avg_by_cat["Media_Voto"] = pd.to_numeric(avg_by_cat["Media_Voto"], errors="coerce").round(2)
-    avg_by_cat["Media_SG"] = pd.to_numeric(avg_by_cat["Media_SG"], errors="coerce").round(3)
-    st.caption("Medie per area (periodo selezionato).")
-    st.dataframe(avg_by_cat, use_container_width=True, hide_index=True)
-
-    avg_by_club = (
-        dsec.groupby("Club", dropna=False)
-        .agg(
-            Colpi=("Rating", "count"),
-            Media_Voto=("Rating", "mean"),
-            Media_SG=("Strokes_Gained", "mean"),
-        )
-        .reset_index()
-        .sort_values(by=["Colpi", "Club"], ascending=[False, True])
-    )
-    avg_by_club["Media_Voto"] = pd.to_numeric(avg_by_club["Media_Voto"], errors="coerce").round(2)
-    avg_by_club["Media_SG"] = pd.to_numeric(avg_by_club["Media_SG"], errors="coerce").round(3)
-    st.caption("Medie per colpo/bastone nel settore selezionato.")
-    st.dataframe(avg_by_club, use_container_width=True, hide_index=True)
-
-    no_short = df_f[df_f["Category"] != "SHORT"]
-    comp_avg = pd.DataFrame(
-        [
-            {
-                "Vista media": "Con SG inclusi (tutte le categorie)",
-                "Colpi": len(df_f),
-                "Media Voto": pd.to_numeric(df_f["Rating"], errors="coerce").mean(),
-                "Media SG": pd.to_numeric(df_f["Strokes_Gained"], errors="coerce").mean(),
-            },
-            {
-                "Vista media": "Con SG esclusi (senza SHORT)",
-                "Colpi": len(no_short),
-                "Media Voto": pd.to_numeric(no_short["Rating"], errors="coerce").mean(),
-                "Media SG": pd.to_numeric(no_short["Strokes_Gained"], errors="coerce").mean(),
-            },
-        ]
-    )
-    comp_avg["Media Voto"] = pd.to_numeric(comp_avg["Media Voto"], errors="coerce").round(2)
-    comp_avg["Media SG"] = pd.to_numeric(comp_avg["Media SG"], errors="coerce").round(3)
-    st.caption("Confronto medie SG inclusi / non inclusi.")
-    st.dataframe(comp_avg, use_container_width=True, hide_index=True)
-
-    render_panel(
-        "Analisi grafica",
-        "Grafici in stile report tecnico: stesso filtro delle tabelle sopra. Legenda e assi annotati.",
-    )
-    sg_summary_table(df_f, sector)
-    trend_panel(dsec, CATEGORIES[sector])
-    club_breakdown_table(dsec)
-    sg_distance_table(dsec)
+    review_averages_block(df_f)
+    if dsec.empty:
+        st.info("Nessun colpo in questo settore per il periodo scelto.")
+        brand_footer()
+        return
     if sector in ("RANGE", "SHORT"):
-        directional_bias_panel(dsec)
-
-    if sector == "RANGE":
-        render_panel(
-            "Analisi tecnica range",
-            "Impatti, curvatura, direzione e dispersione per identificare pattern e bias di traiettoria.",
-        )
-        plot_pie(
-            dsec,
-            "Impact",
-            "Tipologia di impatto — percentuali",
-            "Legenda: ripartizione percentuale degli impatti dichiarati.",
-        )
-        plot_pie(
-            dsec,
-            "Curvature",
-            "Curvatura — percentuali",
-            "Legenda: forma di volo predominante nel campione.",
-        )
-        plot_pie(
-            dsec,
-            "Direction_LR",
-            "Tendenza direzionale vs bersaglio",
-            "Legenda: orientamento medio rispetto alla linea di punteria.",
-        )
-        plot_dispersion(dsec, "Dispersione dall’alto — RANGE")
-        satisfaction_breakdown(df_f, "RANGE")
-
-    elif sector == "SHORT":
-        render_panel(
-            "Analisi tecnica gioco corto",
-            "Confronta lie iniziale/finale, contatto e direzione per leggere conversione e qualità d'esecuzione.",
-        )
-        plot_pie(dsec, "Lie_Start", "Lie iniziale", "Legenda: da dove parte la palla più spesso.")
-        plot_pie(dsec, "Lie_End", "Lie finale", "Legenda: dove finisce la palla dopo il colpo.")
-        plot_pie(dsec, "Impact", "Impatto", "Legenda: qualità di contatto dichiarata.")
-        plot_pie(dsec, "Direction_LR", "Linea vs buca", "Legenda: tendenza destra/sinistra.")
-        plot_dispersion(dsec, "Dispersione dall’alto — gioco corto")
-        satisfaction_breakdown(df_f, "SHORT")
-
+        review_long_short_block(dsec, sector)
     else:
-        render_panel(
-            "Analisi putting",
-            "Contatto faccia, linea e percentuali realizzazione per fascia distanza.",
-        )
-        plot_pie(dsec, "Impact", "Impatto sulla faccia", "Legenda: zona di contatto sul putter.")
-        plot_pie(dsec, "Trajectory", "Traiettoria di rotazione", "Legenda: pull/dritta/push.")
-        putting_make_table(dsec)
-        satisfaction_breakdown(df_f, "PUTT")
-
+        review_putting_block(dsec)
     brand_footer()
 
 
 # =============================================================================
-# Export PDF — stesso contenuto della Review, tutti i settori nello stesso report
+# PDF
 # =============================================================================
-def _pdf_fmt(v: Any, kind: str = "plain") -> str:
-    if v is None or (isinstance(v, float) and np.isnan(v)) or pd.isna(v):
-        return "—"
-    if kind == "sg":
-        try:
-            return f"{float(v):+.3f}"
-        except (TypeError, ValueError):
-            return "—"
-    if kind == "num2":
-        try:
-            return f"{float(v):.2f}"
-        except (TypeError, ValueError):
-            return "—"
-    if kind == "pct":
-        try:
-            return f"{float(v):.1f}%"
-        except (TypeError, ValueError):
-            return "—"
-    if kind == "date":
-        try:
-            if hasattr(v, "strftime"):
-                return v.strftime("%d/%m/%Y")
-            return str(v)[:10]
-        except Exception:
-            return str(v)
-    return str(v)
+def _pdf_cell(text: Any, style) -> Any:
+    from reportlab.platypus import Paragraph
+
+    t = "" if text is None or (isinstance(text, float) and pd.isna(text)) else str(text)
+    t = t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return Paragraph(t, style)
 
 
-def _putting_make_frame(df_putt: pd.DataFrame) -> pd.DataFrame:
-    if df_putt.empty:
-        return pd.DataFrame(columns=["Fascia di partenza", "Putt", "Realizzati", "% Made"])
-    d = df_putt.copy()
-    d["sd"] = pd.to_numeric(d["Start_Dist_m"], errors="coerce")
-    d["ed"] = pd.to_numeric(d["End_Dist_m"], errors="coerce")
-    d = d.dropna(subset=["sd"])
-    rows = []
-    for hi in range(15, 0, -2):
-        lo = max(hi - 2, 0)
-        sub = d[(d["sd"] > lo) & (d["sd"] <= hi)]
-        n = len(sub)
-        made = int((sub["ed"].fillna(999) <= 0).sum())
-        pct = (made / n * 100.0) if n else 0.0
-        rows.append({"Fascia di partenza": f"{lo}–{hi} m", "Putt": n, "Realizzati": made, "% Made": pct})
-    return pd.DataFrame(rows)
-
-
-def _trend_frame(df_sector: pd.DataFrame) -> pd.DataFrame:
-    if df_sector.empty:
-        return pd.DataFrame()
-    d = df_sector.copy()
-    d["Date"] = pd.to_datetime(d["Date"], errors="coerce")
-    d = d.dropna(subset=["Date"])
-    if d.empty:
-        return pd.DataFrame()
-    d["Rating"] = pd.to_numeric(d["Rating"], errors="coerce")
-    d["Strokes_Gained"] = pd.to_numeric(d["Strokes_Gained"], errors="coerce")
-    return (
-        d.groupby("Date", as_index=False)
-        .agg(
-            rating_mean=("Rating", "mean"),
-            sg_mean=("Strokes_Gained", "mean"),
-            shots=("Category", "count"),
-        )
-        .sort_values("Date")
-    )
-
-
-def _club_rank_frame(df_sector: pd.DataFrame) -> pd.DataFrame:
-    d = df_sector.copy()
-    if d.empty:
-        return pd.DataFrame()
-    d["Rating"] = pd.to_numeric(d["Rating"], errors="coerce")
-    d["Strokes_Gained"] = pd.to_numeric(d["Strokes_Gained"], errors="coerce")
-    return (
-        d.groupby("Club", as_index=False)
-        .agg(
-            Colpi=("Club", "count"),
-            Voto_medio=("Rating", "mean"),
-            SG_medio=("Strokes_Gained", "mean"),
-        )
-        .sort_values(["Colpi", "Voto_medio"], ascending=[False, False])
-    )
-
-
-def _sg_distance_frame(df_sector: pd.DataFrame) -> pd.DataFrame:
-    d = df_sector.copy()
-    d["Start_Dist_m"] = pd.to_numeric(d["Start_Dist_m"], errors="coerce")
-    d["Strokes_Gained"] = pd.to_numeric(d["Strokes_Gained"], errors="coerce")
-    d = d.dropna(subset=["Start_Dist_m", "Strokes_Gained"])
-    if d.empty:
-        return pd.DataFrame()
-    bins = [0, 2, 5, 10, 20, 35, 50, 80, 130, 200, 600]
-    labels = ["0-2", "2-5", "5-10", "10-20", "20-35", "35-50", "50-80", "80-130", "130-200", "200+"]
-    d["Distance_Bucket"] = pd.cut(
-        d["Start_Dist_m"], bins=bins, labels=labels, include_lowest=True, right=False
-    )
-    return (
-        d.groupby("Distance_Bucket", as_index=False)
-        .agg(Colpi=("Strokes_Gained", "count"), SG_medio=("Strokes_Gained", "mean"))
-        .dropna()
-    )
-
-
-def _bias_frame(df_sector: pd.DataFrame) -> pd.DataFrame:
-    d = df_sector.copy()
-    d["x"] = pd.to_numeric(d["Proximity_Lateral_m"], errors="coerce")
-    d = d.dropna(subset=["x"])
-    if d.empty:
-        return pd.DataFrame()
-    left = int((d["x"] < 0).sum())
-    right = int((d["x"] > 0).sum())
-    center = int((d["x"] == 0).sum())
-    total = max(len(d), 1)
-    return pd.DataFrame(
-        {
-            "Direzione": ["Left", "On line", "Right"],
-            "Colpi": [left, center, right],
-            "Percentuale": [left / total * 100, center / total * 100, right / total * 100],
-        }
-    )
-
-
-def _value_counts_series(df: pd.DataFrame, column: str) -> pd.Series:
-    if df.empty or column not in df.columns:
-        return pd.Series(dtype=int)
-    if column == "Rating":
-        s = pd.to_numeric(df[column], errors="coerce").dropna().astype(int).astype(str)
-    else:
-        s = df[column].astype(str)
-    s = s.replace("nan", "(empty)").replace("", "(empty)")
-    vc = s.value_counts()
-    vc.index = [ui_label(i) for i in vc.index]
-    return vc
-
-
-def build_review_pdf(
-    df_f: pd.DataFrame,
-    user: str,
-    session_name: str,
-    period: str,
-) -> bytes:
-    """Report unico RANGE + SHORT + PUTT con le stesse tabelle/grafici della Review."""
+def build_review_pdf(df_f: pd.DataFrame, user: str, period: str) -> bytes:
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.patches import Circle
     from reportlab.lib import colors as rl_colors
+    from reportlab.lib.enums import TA_CENTER
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import cm
+    from reportlab.platypus import (
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
     from reportlab.platypus import Image as RLImage
-    from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-    palette = [ORANGE, GOLD, TEAL, ACCENT_BLUE, SUCCESS_GREEN, SAGE, SAND, DUSTY_ROSE, GOLD_DARK]
-
+    palette = list(CHART_PALETTE)
     buf = io.BytesIO()
     page_w, page_h = A4
+    generated = datetime.date.today().strftime("%d/%m/%Y")
+
+    def draw_chrome(canvas, doc) -> None:
+        canvas.saveState()
+        try:
+            canvas.drawImage(
+                "logo.png",
+                1.7 * cm,
+                page_h - 2.85 * cm,
+                width=4.05 * cm,
+                height=2.35 * cm,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
+        except Exception:
+            canvas.setFillColor(rl_colors.HexColor(GOLD_DARK))
+            canvas.setFont("Helvetica-Bold", 9)
+            canvas.drawString(1.7 * cm, page_h - 1.7 * cm, "ZRS")
+        canvas.setFillColor(rl_colors.HexColor(BLACK))
+        canvas.setFont("Helvetica-Bold", 15)
+        canvas.drawCentredString(page_w / 2.0, page_h - 1.45 * cm, "Zanardelli Range Suite")
+        canvas.setFillColor(rl_colors.HexColor(MUTED))
+        canvas.setFont("Helvetica", 8)
+        canvas.drawCentredString(
+            page_w / 2.0,
+            page_h - 2.05 * cm,
+            f"Atleta {user}  ·  Periodo {period}  ·  Colpi registrati: {len(df_f)}  ·  {generated}",
+        )
+        canvas.setStrokeColor(rl_colors.HexColor(ORANGE))
+        canvas.setLineWidth(1.3)
+        canvas.line(1.7 * cm, page_h - 3.05 * cm, page_w - 1.7 * cm, page_h - 3.05 * cm)
+        canvas.line(1.7 * cm, 1.55 * cm, page_w - 1.7 * cm, 1.55 * cm)
+        canvas.setFillColor(rl_colors.HexColor("#8A8A8A"))
+        canvas.setFont("Helvetica", 7)
+        canvas.drawCentredString(page_w / 2.0, 1.12 * cm, copyright_plain())
+        canvas.setFont("Helvetica", 8)
+        canvas.drawCentredString(page_w / 2.0, 0.72 * cm, f"{doc.page}")
+        canvas.restoreState()
+
     doc = SimpleDocTemplate(
         buf,
         pagesize=A4,
-        leftMargin=2.4 * cm,
-        rightMargin=2.4 * cm,
-        topMargin=1.6 * cm,
-        bottomMargin=2.0 * cm,
-        title=f"{APP_NAME} — Review {user}",
-        author="Andrea Zanardelli",
+        leftMargin=1.7 * cm,
+        rightMargin=1.7 * cm,
+        topMargin=3.35 * cm,
+        bottomMargin=2.05 * cm,
+        title=f"{APP_NAME} — {user}",
+        author="Zanardelli Range Suite",
     )
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle(
-        "ZrsTitle",
+    h_center = ParagraphStyle(
+        "ZrsHC",
         parent=styles["Heading1"],
-        fontSize=16,
+        fontSize=14,
+        alignment=TA_CENTER,
         textColor=rl_colors.HexColor(BLACK),
-        spaceAfter=2,
-        leading=20,
-    )
-    h2 = ParagraphStyle(
-        "ZrsH2",
-        parent=styles["Heading2"],
-        fontSize=12,
-        textColor=rl_colors.HexColor(BLACK),
-        spaceBefore=8,
-        spaceAfter=4,
-        borderPadding=2,
+        spaceBefore=4,
+        spaceAfter=8,
+        leading=17,
     )
     h3 = ParagraphStyle(
         "ZrsH3",
         parent=styles["Heading3"],
-        fontSize=11,
+        fontSize=10,
+        alignment=TA_CENTER,
         textColor=rl_colors.HexColor(GOLD_DARK),
-        spaceBefore=14,
-        spaceAfter=8,
-    )
-    body = ParagraphStyle(
-        "ZrsBody",
-        parent=styles["Normal"],
-        fontSize=8,
-        textColor=rl_colors.HexColor(MUTED),
-        leading=11,
+        spaceBefore=8,
         spaceAfter=4,
+        leading=13,
     )
-    kpi = ParagraphStyle(
-        "ZrsKpi",
+    note = ParagraphStyle(
+        "ZrsNote",
         parent=styles["Normal"],
-        fontSize=9,
+        fontSize=7.5,
+        alignment=TA_CENTER,
+        textColor=rl_colors.HexColor("#8A8A8A"),
+        leading=10,
+        spaceAfter=6,
+    )
+    cell_s = ParagraphStyle(
+        "ZrsCell",
+        parent=styles["Normal"],
+        fontSize=6.8,
+        alignment=TA_CENTER,
         textColor=rl_colors.HexColor(TEXT),
-        leading=12,
+        leading=8.6,
+    )
+    head_s = ParagraphStyle(
+        "ZrsHead",
+        parent=styles["Normal"],
+        fontSize=6.6,
+        alignment=TA_CENTER,
+        textColor=rl_colors.white,
+        leading=8.4,
+        fontName="Helvetica-Bold",
     )
     story: list[Any] = []
 
-    def add_header_row() -> None:
-        logo_flow = None
-        try:
-            logo_flow = RLImage("logo.png", width=2.6 * cm, height=2.6 * cm)
-            logo_flow.hAlign = "LEFT"
-        except Exception:
-            logo_flow = Paragraph(f"<b>{APP_NAME}</b>", title_style)
-        right = [
-            Paragraph("Report Review — Range Data Suite", title_style),
-            Paragraph(
-                f"Atleta <b>{user}</b> · Periodo <b>{period}</b> · Sessione <b>{session_name}</b><br/>"
-                f"Generato il {datetime.datetime.now().strftime('%d/%m/%Y %H:%M')} · "
-                f"colpi nel filtro: <b>{len(df_f)}</b>",
-                body,
-            ),
-        ]
-        hdr = Table([[logo_flow, right]], colWidths=[3.2 * cm, 14.8 * cm])
-        hdr.setStyle(
-            TableStyle(
-                [
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-                    ("LINEBELOW", (0, 0), (-1, -1), 1.2, rl_colors.HexColor(ORANGE)),
-                ]
-            )
-        )
-        story.append(hdr)
-        story.append(Spacer(1, 0.25 * cm))
-
-    def fig_image(fig: Any, w: float = 17.5, h: float = 6.2) -> Any:
+    def fig_image(fig: Any, w: float, h: float) -> Any:
         img_buf = io.BytesIO()
-        fig.savefig(img_buf, format="png", dpi=130, bbox_inches="tight", facecolor=OFF_WHITE)
+        fig.savefig(img_buf, format="png", dpi=140, bbox_inches="tight", facecolor=OFF_WHITE)
         plt.close(fig)
         img_buf.seek(0)
         img = RLImage(img_buf, width=w * cm, height=h * cm)
         img.hAlign = "CENTER"
         return img
 
-    def add_table(headers: list[str], rows: list[list[str]], col_w: list[float] | None = None) -> None:
+    def add_note(text: str) -> None:
+        story.append(Paragraph(text, note))
+
+    def add_table(headers: list[str], rows: list[list[Any]]) -> None:
         if not rows:
-            story.append(Paragraph("Nessun dato per questa tabella.", body))
+            story.append(Paragraph("Nessun dato per questa tabella.", note))
             return
-        data = [headers] + rows
+        data = [[_pdf_cell(h, head_s) for h in headers]]
+        for r in rows:
+            data.append([_pdf_cell(c, cell_s) for c in r])
         usable = 17.6 * cm
-        if col_w is None:
-            n = len(headers)
-            col_w = [usable / n] * n
+        n = len(headers)
+        col_w = [usable / n] * n
         tbl = Table(data, colWidths=col_w, repeatRows=1)
         tbl.setStyle(
             TableStyle(
@@ -2039,28 +1928,27 @@ def build_review_pdf(
                     ("BACKGROUND", (0, 0), (-1, 0), rl_colors.HexColor(ORANGE)),
                     ("TEXTCOLOR", (0, 0), (-1, 0), rl_colors.white),
                     ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("FONTSIZE", (0, 0), (-1, -1), 7),
                     ("ALIGN", (0, 0), (-1, -1), "CENTER"),
                     ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                    ("GRID", (0, 0), (-1, -1), 0.4, rl_colors.HexColor(CARD_BORDER)),
+                    ("GRID", (0, 0), (-1, -1), 0.35, rl_colors.HexColor(CARD_BORDER)),
                     ("ROWBACKGROUNDS", (0, 1), (-1, -1), [rl_colors.white, rl_colors.HexColor(OFF_WHITE)]),
-                    ("TOPPADDING", (0, 0), (-1, -1), 3),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
                     ("LEFTPADDING", (0, 0), (-1, -1), 3),
                     ("RIGHTPADDING", (0, 0), (-1, -1), 3),
                 ]
             )
         )
         story.append(tbl)
-        story.append(Spacer(1, 0.18 * cm))
+        story.append(Spacer(1, 0.16 * cm))
 
     def add_pie(series: pd.Series, title: str, caption: str) -> None:
-        story.append(Paragraph(title, h3))
-        story.append(Paragraph(caption, body))
-        if series.empty:
-            story.append(Paragraph("Nessun dato per questo grafico.", body))
+        block = [Paragraph(title, h3), Paragraph(caption, note)]
+        if series is None or series.empty:
+            block.append(Paragraph("Nessun dato per questo grafico.", note))
+            story.append(KeepTogether(block))
             return
-        fig, ax = plt.subplots(figsize=(6.4, 3.4))
+        fig, ax = plt.subplots(figsize=(5.6, 5.6))
         fig.patch.set_facecolor(OFF_WHITE)
         ax.set_facecolor(WHITE)
         colors = (palette * ((len(series) // len(palette)) + 1))[: len(series)]
@@ -2071,422 +1959,317 @@ def build_review_pdf(
             colors=colors,
             startangle=90,
             textprops={"fontsize": 8},
-            wedgeprops={"width": 0.55},
+            pctdistance=0.72,
         )
-        ax.set_title(title, fontsize=10, color=BLACK, pad=8)
-        story.append(fig_image(fig, 16.5, 6.0))
+        ax.set_aspect("equal")
+        ax.set_title(title, fontsize=10, color=BLACK, pad=6)
+        block.append(fig_image(fig, 9.4, 9.4))
+        story.append(KeepTogether(block))
 
-    def add_dispersion(dsec: pd.DataFrame, title: str) -> None:
+    def add_range_scatter(dsec: pd.DataFrame, club: str) -> None:
         d = dsec.copy()
-        d["x_lateral_m"] = pd.to_numeric(d["Proximity_Lateral_m"], errors="coerce")
-        d["y_depth_m"] = pd.to_numeric(d["Proximity_Depth_m"], errors="coerce")
-        d = d.dropna(subset=["x_lateral_m", "y_depth_m"])
-        story.append(Paragraph(title, h3))
-        story.append(
-            Paragraph(
-                "Vista planimetrica: incrocio assi = bersaglio/buca. X = errore laterale (m); Y = errore profondità (m).",
-                body,
-            )
-        )
+        d["x"] = pd.to_numeric(d["Proximity_Lateral_m"], errors="coerce")
+        d["y"] = pd.to_numeric(d["Proximity_Depth_m"], errors="coerce")
+        d = d.dropna(subset=["x", "y"])
+        d = d[d["Club"].astype(str) == str(club)]
         if d.empty:
-            story.append(Paragraph("Aggiungi errore laterale e profondità per vedere la dispersione dall'alto.", body))
             return
-        fig, ax = plt.subplots(figsize=(6.6, 4.2))
+        fig, ax = plt.subplots(figsize=(8.2, 10.4))
         fig.patch.set_facecolor(OFF_WHITE)
         ax.set_facecolor(WHITE)
-        clubs = list(d["Club"].astype(str).unique())
-        for i, cl in enumerate(clubs):
-            sub = d[d["Club"].astype(str) == cl]
+        impacts = list(d["Impact"].astype(str).unique())
+        for i, imp in enumerate(impacts):
+            sub = d[d["Impact"].astype(str) == imp]
             ax.scatter(
-                sub["x_lateral_m"],
-                sub["y_depth_m"],
-                s=28,
-                alpha=0.85,
-                color=palette[i % len(palette)],
-                label=cl,
-                edgecolors=BLACK_SOFT,
-                linewidths=0.3,
+                sub["x"], sub["y"], s=42, alpha=0.9,
+                color=palette[i % len(palette)], label=ui_label(imp),
+                edgecolors=BLACK_SOFT, linewidths=0.35,
             )
         ax.axhline(0, color=GOLD, ls="--", lw=1.2)
         ax.axvline(0, color=GOLD, ls="--", lw=1.2)
-        ax.set_xlabel("Errore laterale (m)")
-        ax.set_ylabel("Errore profondità (m)")
-        ax.set_title(title, fontsize=10)
+        xmin, xmax = _axis_limits(d["x"], 5)
+        ymin, ymax = _axis_limits(d["y"], 20)
+        ax.set_xlim(xmin, xmax)
+        ax.set_ylim(ymin, ymax)
+        ax.set_xticks(np.arange(xmin, xmax + 0.01, 5))
+        ax.set_yticks(np.arange(ymin, ymax + 0.01, 20))
+        ax.set_xlabel("Errore laterale (m)  —  − sinistra / + destra")
+        ax.set_ylabel("Errore profondità (m)  —  − corto / + lungo")
+        ax.set_title(f"Dispersione — {club}", fontsize=12)
         ax.grid(color="#E8E0D4", lw=0.6)
-        if len(clubs) <= 12:
-            ax.legend(fontsize=7, frameon=True, loc="best")
-        story.append(fig_image(fig, 16.5, 8.0))
+        ax.legend(title="Impatto", fontsize=8, frameon=True, loc="best")
+        story.append(Paragraph(f"Dispersione {club}", h3))
+        add_note("Incrocio assi = bersaglio. Griglia: 5 m in laterale, 20 m in profondità.")
+        story.append(fig_image(fig, 16.8, 18.6))
 
-    def add_shots_table(dsec: pd.DataFrame) -> None:
-        shots_cols = [
-            "Date",
-            "Time",
-            "SessionName",
-            "Category",
-            "Club",
-            "Impact",
-            "Curvature",
-            "Trajectory",
-            "Direction_LR",
-            "Proximity_Lateral_m",
-            "Proximity_Depth_m",
-            "Rating",
-            "Strokes_Gained",
-        ]
-        use = [c for c in shots_cols if c in dsec.columns]
-        shots_table = dsec[use].sort_values(by=["Date", "Time"], ascending=False).reset_index(drop=True)
-        story.append(Paragraph("Dettaglio colpo per colpo", h3))
-        headers = use
-        rows = []
-        for _, r in shots_table.iterrows():
-            row = []
-            for c in use:
-                if c == "Date":
-                    row.append(_pdf_fmt(r[c], "date"))
-                elif c == "Strokes_Gained":
-                    row.append(_pdf_fmt(r[c], "sg"))
-                elif c in ("Proximity_Lateral_m", "Proximity_Depth_m", "Rating"):
-                    row.append(_pdf_fmt(r[c], "num2"))
-                else:
-                    row.append(_pdf_fmt(r[c]))
-            rows.append(row)
-        add_table(headers, rows)
-
-    def add_sector_block(sector: str) -> None:
-        dsec = df_f[df_f["Category"] == sector]
-        story.append(Paragraph(CATEGORIES[sector], h2))
-        story.append(
-            Paragraph(
-                f"Utente {user} · periodo {period} · settore {CATEGORIES[sector]} · n = {len(dsec)} colpi.",
-                body,
-            )
-        )
-        if dsec.empty:
-            story.append(Paragraph("Nessun colpo in questo filtro.", body))
+    def add_short_scatter(dsec: pd.DataFrame) -> None:
+        d = dsec.copy()
+        d["x"] = pd.to_numeric(d["Proximity_Lateral_m"], errors="coerce")
+        d["y"] = pd.to_numeric(d["Proximity_Depth_m"], errors="coerce")
+        d = d.dropna(subset=["x", "y"])
+        story.append(Paragraph("Dispersione dall'alto — short game", h3))
+        add_note("Disco verde = green di riferimento; punto nero = buca. Colore = lie finale. Griglia 5 m × 5 m.")
+        if d.empty:
+            story.append(Paragraph("Dati di dispersione assenti.", note))
             return
+        fig, ax = plt.subplots(figsize=(8.2, 8.2))
+        fig.patch.set_facecolor(OFF_WHITE)
+        ax.set_facecolor("#F4F7F0")
+        ax.add_patch(Circle((0, 0), 15, facecolor="#C9B27A", edgecolor="none", alpha=0.35, zorder=0))
+        ax.add_patch(Circle((0, 0), 12, facecolor="#6FBF6A", edgecolor="#3D8B3D", lw=1.4, alpha=0.45, zorder=1))
+        ax.plot(0, 0, "o", color="#111", ms=6, zorder=4, label="Buca")
+        lies = list(d["Lie_End"].astype(str).unique())
+        for i, lie in enumerate(lies):
+            sub = d[d["Lie_End"].astype(str) == lie]
+            ax.scatter(
+                sub["x"], sub["y"], s=40, alpha=0.9, zorder=3,
+                color=palette[i % len(palette)], label=ui_label(lie),
+                edgecolors=BLACK_SOFT, linewidths=0.35,
+            )
+        xmin, xmax = _axis_limits(d["x"], 5)
+        ymin, ymax = _axis_limits(d["y"], 5)
+        ax.set_xlim(min(xmin, -16), max(xmax, 16))
+        ax.set_ylim(min(ymin, -16), max(ymax, 16))
+        ax.set_xticks(np.arange(np.floor(ax.get_xlim()[0] / 5) * 5, ax.get_xlim()[1] + 0.01, 5))
+        ax.set_yticks(np.arange(np.floor(ax.get_ylim()[0] / 5) * 5, ax.get_ylim()[1] + 0.01, 5))
+        ax.set_aspect("equal")
+        ax.set_xlabel("Errore laterale (m)  —  − sinistra / + destra")
+        ax.set_ylabel("Errore profondità (m)  —  − corto / + lungo")
+        ax.grid(color="#E8E0D4", lw=0.6)
+        ax.legend(fontsize=7, frameon=True, loc="best", title="Lie finale")
+        story.append(fig_image(fig, 16.4, 16.4))
 
-        rmean = pd.to_numeric(dsec["Rating"], errors="coerce").mean()
-        sg_series = pd.to_numeric(dsec["Strokes_Gained"], errors="coerce").dropna()
-        story.append(
-            Paragraph(
-                f"<b>Colpi registrati:</b> {len(dsec)} &nbsp;&nbsp; "
-                f"<b>Voto medio:</b> {_pdf_fmt(rmean, 'num2')} &nbsp;&nbsp; "
-                f"<b>SG medio:</b> {_pdf_fmt(sg_series.mean() if len(sg_series) else np.nan, 'sg')}",
-                kpi,
-            )
-        )
-        story.append(Spacer(1, 0.12 * cm))
-        add_shots_table(dsec)
+    def pies_from_sector(dsec: pd.DataFrame, dist: pd.DataFrame, *, putting: bool, short: bool) -> None:
+        if putting:
+            add_pie(_value_counts_series(dsec, "Impact"), "Impatto", "Zona di contatto sul putter.")
+            add_pie(_value_counts_series(dsec, "Trajectory"), "Traiettoria", "Dritta, push o pull.")
+            add_pie(_value_counts_series(dsec, "Mental_Reaction"), "Reazione mentale", "Reazione dopo il putt.")
+            add_pie(_value_counts_series(dsec, "Rating"), "Voto", "Distribuzione del voto 1–5.")
+            pm = putting_dist_means_frame(dsec)
+            if not pm.empty:
+                add_pie(pm.set_index("Fascia")["Colpi"], "Colpi per fascia (1 m)", "Volume per metro di partenza.")
+            return
+        add_pie(dsec.groupby("Club").size().sort_index(), "Colpi per bastone", "Quota di colpi per bastone.")
+        add_pie(_value_counts_series(dsec, "Impact"), "Impatto", "Ripartizione impatti.")
+        if not short:
+            add_pie(_value_counts_series(dsec, "Curvature"), "Curvatura", "Forma di volo.")
+        add_pie(_value_counts_series(dsec, "Mental_Reaction"), "Reazione mentale", "Reazione dopo il colpo.")
+        add_pie(_value_counts_series(dsec, "Lie_End"), "Lie finale", "Dove finisce la palla.")
+        add_pie(_value_counts_series(dsec, "Rating"), "Voto", "Distribuzione voto 1–5.")
+        if dist is not None and not dist.empty:
+            add_pie(dist.set_index("Fascia")["Colpi"], "Colpi per fascia distanza", "Volume per intervallo di partenza.")
 
-        clubs = _club_rank_frame(dsec)
-        if not clubs.empty:
-            story.append(Paragraph("Medie per colpo/bastone nel settore selezionato", h3))
-            add_table(
-                ["Club", "Colpi", "Media_Voto", "Media_SG"],
-                [
-                    [
-                        _pdf_fmt(r["Club"]),
-                        str(int(r["Colpi"])),
-                        _pdf_fmt(r["Voto_medio"], "num2"),
-                        _pdf_fmt(r["SG_medio"], "sg"),
-                    ]
-                    for _, r in clubs.iterrows()
-                ],
-            )
-
-        if sg_series.empty:
-            story.append(Paragraph("Colonna strokes gained vuota per questo periodo.", body))
-        else:
-            story.append(Paragraph("Riepilogo Strokes Gained (modello practice)", h3))
-            story.append(
-                Paragraph(
-                    "Valori positivi indicano un colpo migliore della media di riferimento usata dal modello "
-                    "(approssimazione didattica, non ufficiale PGA).",
-                    body,
-                )
-            )
-            story.append(
-                Paragraph(
-                    f"Media SG {_pdf_fmt(sg_series.mean(), 'sg')} · Totale SG {_pdf_fmt(sg_series.sum(), 'sg')} · "
-                    f"Colpi {len(sg_series)} · Migliore {_pdf_fmt(sg_series.max(), 'sg')}",
-                    kpi,
-                )
-            )
-            fig, ax = plt.subplots(figsize=(6.6, 3.2))
-            fig.patch.set_facecolor(OFF_WHITE)
-            ax.set_facecolor(WHITE)
-            ax.hist(sg_series, bins=20, color=ORANGE, edgecolor=WHITE)
-            ax.axvline(0, color=BLACK_SOFT, ls="--")
-            ax.set_xlabel("SG per colpo")
-            ax.set_ylabel("Frequenza")
-            ax.set_title("Distribuzione SG colpo per colpo")
-            ax.grid(color="#E8E0D4", axis="y", lw=0.6)
-            story.append(fig_image(fig, 16.5, 5.8))
-
-        grp = _trend_frame(dsec)
-        if not grp.empty:
-            story.append(Paragraph("Trend giornaliero", h3))
-            story.append(
-                Paragraph(
-                    "Linea ocra = voto medio (1–5); linea scura = SG medio. Due assi Y.",
-                    body,
-                )
-            )
-            fig, ax = plt.subplots(figsize=(6.6, 3.4))
-            fig.patch.set_facecolor(OFF_WHITE)
-            ax.set_facecolor(WHITE)
-            ax.plot(grp["Date"], grp["rating_mean"], color=GOLD, marker="o", lw=2.4, label="Voto medio")
-            ax.set_ylabel("Voto medio (1-5)", color=GOLD_DARK)
-            ax2 = ax.twinx()
-            ax2.plot(grp["Date"], grp["sg_mean"], color="#5c4a12", marker="o", lw=1.8, label="SG medio")
-            ax2.set_ylabel("SG medio")
-            ax.set_xlabel("Giorno")
-            ax.set_title(f"Andamento performance — {CATEGORIES[sector]}")
-            ax.grid(color="#E8E0D4", lw=0.6)
-            fig.autofmt_xdate()
-            story.append(fig_image(fig, 16.5, 6.0))
-
-        if not clubs.empty:
-            story.append(Paragraph("Ranking bastoni (nel filtro scelto)", h3))
-            add_table(
-                ["Club", "Colpi", "Voto_medio", "SG_medio"],
-                [
-                    [
-                        _pdf_fmt(r["Club"]),
-                        str(int(r["Colpi"])),
-                        _pdf_fmt(r["Voto_medio"], "num2"),
-                        _pdf_fmt(r["SG_medio"], "sg"),
-                    ]
-                    for _, r in clubs.iterrows()
-                ],
-            )
-
-        distg = _sg_distance_frame(dsec)
-        if not distg.empty:
-            story.append(Paragraph("Strokes gained per fascia distanza", h3))
-            story.append(
-                Paragraph(
-                    "Aiuta a capire in quali distanze perdi o guadagni colpi rispetto al benchmark usato.",
-                    body,
-                )
-            )
-            fig, ax = plt.subplots(figsize=(6.6, 3.2))
-            fig.patch.set_facecolor(OFF_WHITE)
-            ax.set_facecolor(WHITE)
-            colors_b = [SUCCESS_GREEN if v >= 0 else "#d45858" for v in distg["SG_medio"]]
-            ax.bar(distg["Distance_Bucket"].astype(str), distg["SG_medio"], color=colors_b)
-            ax.axhline(0, color=BLACK_SOFT, ls="--")
-            ax.set_xlabel("Fascia metri")
-            ax.set_ylabel("SG medio")
-            ax.set_title("Efficienza SG per distanza iniziale")
-            ax.grid(color="#E8E0D4", axis="y", lw=0.6)
-            story.append(fig_image(fig, 16.5, 5.8))
-            add_table(
-                ["Distance_Bucket", "Colpi", "SG_medio"],
-                [
-                    [_pdf_fmt(r["Distance_Bucket"]), str(int(r["Colpi"])), _pdf_fmt(r["SG_medio"], "sg")]
-                    for _, r in distg.iterrows()
-                ],
-            )
-
-        if sector in ("RANGE", "SHORT"):
-            bias = _bias_frame(dsec)
-            if not bias.empty:
-                story.append(Paragraph("Directional bias", h3))
-                story.append(
-                    Paragraph(
-                        "Distribuzione colpi a sinistra/destra/centrali rispetto alla linea target.",
-                        body,
-                    )
-                )
-                fig, ax = plt.subplots(figsize=(6.2, 3.0))
-                fig.patch.set_facecolor(OFF_WHITE)
-                ax.set_facecolor(WHITE)
-                cmap = {"Left": DUSTY_ROSE, "On line": SUCCESS_GREEN, "Right": ACCENT_BLUE}
-                ax.bar(bias["Direzione"], bias["Percentuale"], color=[cmap[x] for x in bias["Direzione"]])
-                ax.set_ylabel("% colpi")
-                ax.set_title("Bias laterale medio")
-                ax.grid(color="#E8E0D4", axis="y", lw=0.6)
-                story.append(fig_image(fig, 16.5, 5.4))
-
-        if sector == "RANGE":
-            story.append(Paragraph("Analisi tecnica range", h3))
-            add_pie(
-                _value_counts_series(dsec, "Impact"),
-                "Tipologia di impatto — percentuali",
-                "Legenda: ripartizione percentuale degli impatti dichiarati.",
-            )
-            add_pie(
-                _value_counts_series(dsec, "Curvature"),
-                "Curvatura — percentuali",
-                "Legenda: forma di volo predominante nel campione.",
-            )
-            add_pie(
-                _value_counts_series(dsec, "Direction_LR"),
-                "Tendenza direzionale vs bersaglio",
-                "Legenda: orientamento medio rispetto alla linea di punteria.",
-            )
-            add_dispersion(dsec, "Dispersione dall’alto — RANGE")
-            add_pie(
-                _value_counts_series(dsec, "Rating"),
-                "Distribuzione voto colpo (1–5)",
-                "Legenda: percentuale di colpi per ogni voto di qualità auto-valutata.",
-            )
-            add_pie(
-                _value_counts_series(dsec, "Mental_Reaction"),
-                "Reazione mentale",
-                "Legenda: mix delle reazioni emotive/cognitive dichiarate dopo il colpo.",
-            )
-        elif sector == "SHORT":
-            story.append(Paragraph("Analisi tecnica gioco corto", h3))
-            add_pie(_value_counts_series(dsec, "Lie_Start"), "Lie iniziale", "Legenda: da dove parte la palla più spesso.")
-            add_pie(_value_counts_series(dsec, "Lie_End"), "Lie finale", "Legenda: dove finisce la palla dopo il colpo.")
-            add_pie(_value_counts_series(dsec, "Impact"), "Impatto", "Legenda: qualità di contatto dichiarata.")
-            add_pie(_value_counts_series(dsec, "Direction_LR"), "Linea vs buca", "Legenda: tendenza destra/sinistra.")
-            add_dispersion(dsec, "Dispersione dall’alto — gioco corto")
-            add_pie(
-                _value_counts_series(dsec, "Rating"),
-                "Distribuzione voto colpo (1–5)",
-                "Legenda: percentuale di colpi per ogni voto di qualità auto-valutata.",
-            )
-            add_pie(
-                _value_counts_series(dsec, "Mental_Reaction"),
-                "Reazione mentale",
-                "Legenda: mix delle reazioni emotive/cognitive dichiarate dopo il colpo.",
-            )
-        else:
-            story.append(Paragraph("Analisi putting", h3))
-            add_pie(
-                _value_counts_series(dsec, "Impact"),
-                "Impatto sulla faccia",
-                "Legenda: zona di contatto sul putter.",
-            )
-            add_pie(
-                _value_counts_series(dsec, "Trajectory"),
-                "Traiettoria di rotazione",
-                "Legenda: pull/dritta/push.",
-            )
-            pm = _putting_make_frame(dsec)
-            story.append(Paragraph("Tabella realizzazione putt per distanza di partenza", h3))
-            story.append(
-                Paragraph(
-                    "Percentuale di putt chiusi in buca al primo tentativo (distanza finale = 0 m), "
-                    "raggruppati per ampiezza di 2 metri fino a 15 m.",
-                    body,
-                )
-            )
-            if pm.empty:
-                story.append(Paragraph("Nessun putt nel periodo.", body))
-            else:
-                add_table(
-                    ["Fascia di partenza", "Putt", "Realizzati", "% Made"],
-                    [
-                        [
-                            _pdf_fmt(r["Fascia di partenza"]),
-                            str(int(r["Putt"])),
-                            str(int(r["Realizzati"])),
-                            _pdf_fmt(r["% Made"], "pct"),
-                        ]
-                        for _, r in pm.iterrows()
-                    ],
-                )
-            add_pie(
-                _value_counts_series(dsec, "Rating"),
-                "Distribuzione voto colpo (1–5)",
-                "Legenda: percentuale di colpi per ogni voto di qualità auto-valutata.",
-            )
-            add_pie(
-                _value_counts_series(dsec, "Mental_Reaction"),
-                "Reazione mentale",
-                "Legenda: mix delle reazioni emotive/cognitive dichiarate dopo il colpo.",
-            )
-
-    add_header_row()
-    story.append(
-        Paragraph(
-            "Questo documento raccoglie in un unico report le tre sezioni della Review "
-            "(gioco lungo, gioco corto, putting) sullo stesso periodo selezionato.",
-            body,
-        )
+    # --- 1) Medie
+    story.append(Paragraph("Average Session Data", h_center))
+    add_note(
+        "Categoria = settore di gioco. Colpi per sessione = totale diviso i giorni con almeno un colpo. "
+        "Media SG = modello practice (didattico). Impatto e reazione = valori più frequenti."
     )
-
-    avg_by_cat = (
-        df_f.groupby("Category", dropna=False)
-        .agg(
-            Colpi=("Rating", "count"),
-            Media_Voto=("Rating", "mean"),
-            Media_SG=("Strokes_Gained", "mean"),
-        )
-        .reset_index()
-    )
-    if not avg_by_cat.empty:
-        avg_by_cat["Category"] = avg_by_cat["Category"].map(CATEGORIES).fillna(avg_by_cat["Category"])
-        story.append(Paragraph("Medie per area (periodo selezionato)", h3))
+    avg = category_avg_frame(df_f)
+    if avg.empty:
+        story.append(Paragraph("Nessun dato.", note))
+    else:
         add_table(
-            ["Category", "Colpi", "Media_Voto", "Media_SG"],
+            [
+                "Categoria",
+                "Colpi totali",
+                "Colpi per sessione",
+                "Media voto",
+                "Media SG",
+                "Impatto più frequente",
+                "Reazione mentale + frequente",
+            ],
             [
                 [
-                    _pdf_fmt(r["Category"]),
-                    str(int(r["Colpi"])) if pd.notna(r["Colpi"]) else "0",
-                    _pdf_fmt(r["Media_Voto"], "num2"),
-                    _pdf_fmt(r["Media_SG"], "sg"),
+                    r["Categoria"],
+                    int(r["Colpi totali"]),
+                    _fmt_num(r["Colpi per sessione"]),
+                    _fmt_num(r["Media voto"]),
+                    _fmt_num(r["Media SG"], "sg"),
+                    r["Impatto più frequente"],
+                    r["Reazione mentale + frequente"],
                 ]
-                for _, r in avg_by_cat.iterrows()
+                for _, r in avg.iterrows()
             ],
         )
 
-    no_short = df_f[df_f["Category"] != "SHORT"]
-    story.append(Paragraph("Confronto medie SG inclusi / non inclusi", h3))
-    add_table(
-        ["Vista media", "Colpi", "Media Voto", "Media SG"],
-        [
-            [
-                "Con SG inclusi (tutte le categorie)",
-                str(len(df_f)),
-                _pdf_fmt(pd.to_numeric(df_f["Rating"], errors="coerce").mean(), "num2"),
-                _pdf_fmt(pd.to_numeric(df_f["Strokes_Gained"], errors="coerce").mean(), "sg"),
-            ],
-            [
-                "Con SG esclusi (senza SHORT)",
-                str(len(no_short)),
-                _pdf_fmt(pd.to_numeric(no_short["Rating"], errors="coerce").mean(), "num2"),
-                _pdf_fmt(pd.to_numeric(no_short["Strokes_Gained"], errors="coerce").mean(), "sg"),
-            ],
-        ],
-    )
+    def sector_long_short(cat: str, title: str, step: int) -> None:
+        dsec = df_f[df_f["Category"] == cat]
+        story.append(PageBreak())
+        story.append(Paragraph(title, h_center))
+        add_note(f"Settore {CATEGORIES[cat]}. + laterale/profondità = destra/lungo; − = sinistra/corto.")
+        if dsec.empty:
+            story.append(Paragraph("Nessun colpo in questo settore.", note))
+            return
+        story.append(Paragraph("Medie per bastone", h3))
+        add_note("Distanza = partenza media. Profondità e laterale sono medie con segno.")
+        means = club_means_frame(dsec)
+        if means.empty:
+            story.append(Paragraph("Nessuna media bastone.", note))
+        else:
+            add_table(
+                [
+                    "Bastone",
+                    "N. colpi",
+                    "Media voto",
+                    "Media distanza",
+                    "Media SG",
+                    "Media profondità",
+                    "Media laterale",
+                ],
+                [
+                    [
+                        r["Club"],
+                        int(r["Colpi"]),
+                        _fmt_num(r["Media_voto"]),
+                        _fmt_num(r["Media_distanza_m"]),
+                        _fmt_num(r["Media_SG"], "sg"),
+                        _fmt_num(r["Media_profondita_m"], "sg") if pd.notna(r["Media_profondita_m"]) else "—",
+                        _fmt_num(r["Media_laterale_m"], "sg") if pd.notna(r["Media_laterale_m"]) else "—",
+                    ]
+                    for _, r in means.iterrows()
+                ],
+            )
+        story.append(Paragraph("Frequenze per bastone", h3))
+        add_note("Valore più ripetuto nel periodo, non una media numerica.")
+        freq = club_freq_frame(dsec)
+        if cat == "SHORT":
+            freq = freq.drop(columns=["Curvatura + frequente"], errors="ignore")
+            headers_f = ["Bastone", "Colpi", "Reazione mentale + frequente", "Impatto + frequente", "Lie finale + frequente"]
+            rows_f = [
+                [r["Club"], int(r["Colpi"]), r["Reazione mentale + frequente"], r["Impatto + frequente"], r["Lie finale + frequente"]]
+                for _, r in freq.iterrows()
+            ] if not freq.empty else []
+        else:
+            headers_f = [
+                "Bastone", "Colpi", "Reazione mentale + frequente", "Impatto + frequente",
+                "Curvatura + frequente", "Lie finale + frequente",
+            ]
+            rows_f = [
+                [
+                    r["Club"], int(r["Colpi"]), r["Reazione mentale + frequente"],
+                    r["Impatto + frequente"], r["Curvatura + frequente"], r["Lie finale + frequente"],
+                ]
+                for _, r in freq.iterrows()
+            ] if not freq.empty else []
+        add_table(headers_f, rows_f)
 
-    add_sector_block("RANGE")
-    story.append(PageBreak())
-    add_header_row()
-    add_sector_block("SHORT")
-    story.append(PageBreak())
-    add_header_row()
-    add_sector_block("PUTT")
+        story.append(Paragraph(f"Medie per distanza ({step} m)", h3))
+        add_note("Impatto/curvatura = moda della fascia. Laterale e frontale = medie con segno.")
+        dist = distance_avg_frame(dsec, step)
+        if cat == "SHORT" and not dist.empty:
+            add_table(
+                ["Fascia", "Colpi", "Media impatto", "Media laterale", "Media frontale"],
+                [
+                    [
+                        r["Fascia"], int(r["Colpi"]), r["Media impatto"],
+                        _fmt_num(r["Media laterale m"], "sg"), _fmt_num(r["Media frontale m"], "sg"),
+                    ]
+                    for _, r in dist.iterrows()
+                ],
+            )
+        elif not dist.empty:
+            add_table(
+                ["Fascia", "Colpi", "Media impatto", "Media curvatura", "Media laterale", "Media frontale"],
+                [
+                    [
+                        r["Fascia"], int(r["Colpi"]), r["Media impatto"], r["Media curvatura"],
+                        _fmt_num(r["Media laterale m"], "sg"), _fmt_num(r["Media frontale m"], "sg"),
+                    ]
+                    for _, r in dist.iterrows()
+                ],
+            )
+        else:
+            story.append(Paragraph("Nessuna fascia distanza.", note))
 
-    story.append(Spacer(1, 0.4 * cm))
-    story.append(
-        Paragraph(
-            f"© {datetime.date.today().year} Andrea Zanardelli · "
-            "Co-designed by Andrea Zanardelli and Edoardo Venturoli · www.zanardelligolf.com",
-            body,
+        pies_from_sector(dsec, dist, putting=False, short=(cat == "SHORT"))
+        if cat == "SHORT":
+            add_short_scatter(dsec)
+        else:
+            for cl in sorted(dsec["Club"].dropna().astype(str).unique()):
+                add_range_scatter(dsec, cl)
+
+    sector_long_short("RANGE", "Long game-Range", 10)
+    sector_long_short("SHORT", "Short game (<50 m)", 5)
+
+    # putting
+    story.append(PageBreak())
+    story.append(Paragraph("Putting", h_center))
+    dputt = df_f[df_f["Category"] == "PUTT"]
+    add_note("Niente curvatura: un putt è dritto, push o pull. Le tabelle sono per distanza, non per bastone.")
+    if dputt.empty:
+        story.append(Paragraph("Nessun putt nel periodo.", note))
+    else:
+        story.append(Paragraph("Medie per distanza (1 m)", h3))
+        add_note("Fasce di 1 metro sulla distanza di partenza.")
+        pm = putting_dist_means_frame(dputt)
+        if pm.empty:
+            story.append(Paragraph("Nessuna media putting.", note))
+        else:
+            add_table(
+                ["Fascia", "Colpi", "Media voto", "Media distanza", "Media SG", "Media finale"],
+                [
+                    [
+                        r["Fascia"], int(r["Colpi"]), _fmt_num(r["Media_voto"]),
+                        _fmt_num(r["Media_distanza_m"]), _fmt_num(r["Media_SG"], "sg"),
+                        _fmt_num(r["Media_finale_m"]),
+                    ]
+                    for _, r in pm.iterrows()
+                ],
+            )
+        story.append(Paragraph("Frequenze per distanza", h3))
+        add_note("Impatto, traiettoria e reazione mentale più frequenti nella fascia.")
+        pf = putting_dist_freq_frame(dputt)
+        if pf.empty:
+            story.append(Paragraph("Nessuna frequenza putting.", note))
+        else:
+            add_table(
+                ["Fascia", "Colpi", "Impatto + frequente", "Traiettoria + frequente", "Reazione mentale + frequente"],
+                [
+                    [r["Fascia"], int(r["Colpi"]), r["Impatto + frequente"], r["Traiettoria + frequente"], r["Reazione mentale + frequente"]]
+                    for _, r in pf.iterrows()
+                ],
+            )
+        pies_from_sector(dputt, pd.DataFrame(), putting=True, short=False)
+        story.append(Paragraph("Realizzazione per intervallo di partenza", h3))
+        add_note("Realizzato = distanza finale ≈ 0 m. Medie per sessione = diviso i giorni con dati.")
+        mk = putting_make_session_frame(dputt)
+        add_table(
+            ["Intervallo partenza", "Putt medi / sessione", "Realizzati totali", "Realizzati medi / sessione", "% fatti"],
+            [
+                [
+                    r["Intervallo partenza"],
+                    _fmt_num(r["Putt medi / sessione"]),
+                    int(r["Realizzati totali"]),
+                    _fmt_num(r["Realizzati medi / sessione"]),
+                    _fmt_num(r["% fatti"], "pct"),
+                ]
+                for _, r in mk.iterrows()
+            ] if not mk.empty else [],
         )
-    )
-    doc.build(story)
+
+    doc.build(story, onFirstPage=draw_chrome, onLaterPages=draw_chrome)
     buf.seek(0)
     return buf.read()
 
 
+def _pdf_filename(user: str, period: str) -> str:
+    def slug(s: str) -> str:
+        s = str(s).strip().replace(" ", "-")
+        return "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in s).strip("-") or "Utente"
+
+    return f"ZRS-{slug(user)}-{slug(period)}-{datetime.date.today():%Y%m%d}.pdf"
+
+
 def pdf_panel(user: str, session_name: str) -> None:
-    render_hero(
-        "Export PDF della Review",
-        "Scegli il periodo, poi genera un unico report con gioco lungo, gioco corto e putting "
-        "(stesse tabelle e grafici della Review, solo sui settori con dati).",
-        ["RANGE", "SHORT", "PUTT", "PDF"],
-    )
-    render_panel(
-        "Periodo del report",
-        "Stessi filtri temporali della Review. Il PDF include i tre settori nello stesso documento.",
-    )
+    st.markdown("<div class='zrs-center-title'>PDF</div>", unsafe_allow_html=True)
+    q = st.columns([11, 1])
+    with q[1]:
+        help_icon(
+            "Il PDF usa solo il periodo (tutti i settori). "
+            "Nome file: ZRS-Cognome-Periodo-Data.pdf. "
+            "Intestazione e copyright su ogni pagina."
+        )
     period = st.selectbox("Periodo", PERIOD_LABELS, key="pdf_period")
     df_all = load_data()
     df_u = df_all[df_all["User"] == user]
@@ -2496,7 +2279,7 @@ def pdf_panel(user: str, session_name: str) -> None:
     n_s = int((df_f["Category"] == "SHORT").sum()) if not df_f.empty else 0
     n_p = int((df_f["Category"] == "PUTT").sum()) if not df_f.empty else 0
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Colpi filtro", len(df_f))
+    m1.metric("Colpi registrati", len(df_f))
     m2.metric("Range", n_r)
     m3.metric("Gioco corto", n_s)
     m4.metric("Putting", n_p)
@@ -2508,10 +2291,8 @@ def pdf_panel(user: str, session_name: str) -> None:
 
     if st.button("Genera PDF Review", type="primary", use_container_width=True, key="pdf_build_btn"):
         try:
-            st.session_state["pdf_bytes"] = build_review_pdf(df_f, user, session_name, period)
-            st.session_state["pdf_name"] = (
-                f"ZRS_Review_{user}_{period.replace(' ', '_')}_{datetime.date.today():%Y%m%d}.pdf"
-            )
+            st.session_state["pdf_bytes"] = build_review_pdf(df_f, user, period)
+            st.session_state["pdf_name"] = _pdf_filename(user, period)
             st.success("PDF pronto. Scaricalo con il tasto sotto.")
         except ImportError:
             st.error(
@@ -2526,7 +2307,7 @@ def pdf_panel(user: str, session_name: str) -> None:
             return
 
     pdf_bytes = st.session_state.get("pdf_bytes")
-    pdf_name = st.session_state.get("pdf_name", "ZRS_Review.pdf")
+    pdf_name = st.session_state.get("pdf_name", "ZRS.pdf")
     if pdf_bytes:
         st.download_button(
             label="Scarica PDF",
@@ -2566,18 +2347,19 @@ def main() -> None:
         st.session_state["post_auth_logo_pending"] = False
         st.rerun()
 
-    brand_header("Profilo")
-    st.write(f"**Atleta:** {user}")
-    session_name = st.text_input(
-        "Nome sessione / note",
-        value=st.session_state.get("session_name_main", "Sessione Allenamento"),
-        key="session_name_main",
+    session_name = session_name_today()
+
+    centered_logo_with_help(HELP_WHY)
+    st.markdown(
+        f"<p style='text-align:center;color:{MUTED};margin-top:-8px;'><b>{user}</b> · {session_name}</p>",
+        unsafe_allow_html=True,
     )
     page = st.radio(
-        "Scegli sezione",
+        "Sezione",
         ["Inserimento dati", "Review", "PDF"],
         horizontal=True,
         key="main_page_home",
+        label_visibility="collapsed",
     )
     c_logout_1, c_logout_2 = st.columns([3, 1])
     with c_logout_2:
@@ -2587,26 +2369,9 @@ def main() -> None:
             st.session_state.pop("user", None)
             st.rerun()
 
-    render_command_header(page)
-
     if page == "Inserimento dati":
-        brand_header("Inserimento rapido")
-        c_i1, c_i2 = st.columns([10, 1])
-        with c_i1:
-            render_hero(
-                "Sessione di raccolta dati",
-                "Solo tap sui quadratini: nessun campo da digitare. Ogni scelta avanza automaticamente.",
-                ["Range", "Short game", "Putting"],
-            )
-        with c_i2:
-            help_icon(
-                "**Inserimento corretto:** tap su ogni quadratino in ordine. "
-                "Distanze buca ogni 5 m. Lie e bastoni a griglia. "
-                "L'ultimo tap salva il colpo."
-            )
         st.session_state.setdefault("wz_cat", None)
         if st.session_state["wz_cat"] is None:
-            st.markdown("#### Scegli il settore")
             c1, c2, c3 = st.columns(3)
             if c1.button("Range\n(gioco lungo)", use_container_width=True):
                 reset_wizard()
@@ -2622,7 +2387,6 @@ def main() -> None:
                 st.rerun()
             brand_footer()
         else:
-            st.caption(f"Sessione: **{session_name}**")
             if st.button("Torna alla scelta settore"):
                 reset_wizard()
                 st.session_state["wz_cat"] = None
@@ -2637,15 +2401,11 @@ def main() -> None:
             brand_footer()
 
     elif page == "PDF":
-        brand_header("Export PDF")
         pdf_panel(user, session_name)
 
     else:
-        brand_header()
         review_panel(user, session_name)
 
 
 if __name__ == "__main__":
     main()
-    
-    
