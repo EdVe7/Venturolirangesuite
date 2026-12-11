@@ -390,7 +390,7 @@ def ui_label(value: Any) -> str:
 def quote_banner() -> None:
     st.markdown(
         '<div class="zrs-quote">"Apprendi la tecnica invece che subirla"'
-        "<span>cit. di Andrea Zanardelli</span></div>",
+        "<span>Andrea Zanardelli</span></div>",
         unsafe_allow_html=True,
     )
 
