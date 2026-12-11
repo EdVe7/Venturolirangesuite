@@ -443,7 +443,7 @@ def chart_block(caption: str) -> None:
     st.markdown(f"<p class='zrs-chart-caption'>{caption}</p>", unsafe_allow_html=True)
 
 
-def go(step: int) -> None:
+def go_step(step: int) -> None:
     st.session_state["wz_step"] = step
     st.rerun()
 
@@ -460,13 +460,13 @@ def tap_grid(
     for i, opt in enumerate(options):
         if cols[i % cols_n].button(ui_label(opt), key=f"wz_{key_prefix}_{i}", use_container_width=True):
             shot[field] = opt
-            go(next_step)
+            go_step(next_step)
 
 
 def wizard_nav(back_step: int | None, cancel_key: str, step: int) -> None:
     c1, c2 = st.columns(2)
     if back_step is not None and c1.button("Indietro", key=f"wz_nav_{cancel_key}_{step}", use_container_width=True):
-        go(back_step)
+        go_step(back_step)
     if (c2 if back_step is not None else c1).button("Annulla inserimento", key=cancel_key, use_container_width=True):
         request_reset()
         st.rerun()
@@ -497,7 +497,7 @@ def meters_form(key: str, lo: float, hi: float, step: float, back_step: int) -> 
     st.caption("Scrivi i metri e conferma. Niente arrotondamenti di comodo.")
     b1, b2 = st.columns(2)
     if b1.button("Indietro", key=f"{key}_bk", use_container_width=True):
-        go(back_step)
+        go_step(back_step)
     if b2.button("Conferma", key=f"{key}_ok", type="primary", use_container_width=True):
         if val is None:
             st.error("Manca il numero.")
@@ -701,7 +701,7 @@ def login_screen() -> None:
     st.stop()
 
 
-def run_post_auth_logo() -> None:
+def run_post_auth_logo_step() -> None:
     holder = st.empty()
     with holder.container():
         st.markdown("<br>", unsafe_allow_html=True)
@@ -1488,7 +1488,7 @@ def wizard_range(session_name: str, user: str) -> None:
             if cols[i % 3].button(opt, key=f"wz_cv{i}", use_container_width=True):
                 shot["Curvature"] = opt
                 shot["Trajectory"] = ""
-                go(3)
+                go_step(3)
         wizard_nav(1, "cancel_r", step)
     elif step == 3:
         section_heading("Linea", "Rispetto alla linea che avevi preso.")
@@ -1498,8 +1498,8 @@ def wizard_range(session_name: str, user: str) -> None:
                 shot["Direction_LR"] = opt
                 if opt.startswith("Esattamente"):
                     shot["Proximity_Lateral_m"] = 0.0
-                    go(5)
-                go(4)
+                    go_step(5)
+                go_step(4)
         wizard_nav(2, "cancel_r", step)
     elif step == 4:
         side = "destra" if str(shot.get("Direction_LR", "")).startswith("A destra") else "sinistra"
@@ -1507,7 +1507,7 @@ def wizard_range(session_name: str, user: str) -> None:
         got = meters_form("wz_rlat", 0.0, 100.0, 0.5, 3)
         if got is not None:
             shot["Proximity_Lateral_m"] = lat_sign(str(shot.get("Direction_LR", "")), got)
-            go(5)
+            go_step(5)
         if st.button("Annulla inserimento", key="cancel_r"):
             request_reset()
             st.rerun()
@@ -1518,8 +1518,8 @@ def wizard_range(session_name: str, user: str) -> None:
                 shot["_depth_sense"] = opt
                 if opt.startswith("In linea"):
                     shot["Proximity_Depth_m"] = 0.0
-                    go(7)
-                go(6)
+                    go_step(7)
+                go_step(6)
         back = 3 if str(shot.get("Direction_LR", "")).startswith("Esattamente") else 4
         wizard_nav(back, "cancel_r", step)
     elif step == 6:
@@ -1527,7 +1527,7 @@ def wizard_range(session_name: str, user: str) -> None:
         got = meters_form("wz_rdp", 0.0, 150.0, 0.5, 5)
         if got is not None:
             shot["Proximity_Depth_m"] = depth_sign(got, str(shot.get("_depth_sense", "")))
-            go(7)
+            go_step(7)
         if st.button("Annulla inserimento", key="cancel_r"):
             request_reset()
             st.rerun()
@@ -1537,7 +1537,7 @@ def wizard_range(session_name: str, user: str) -> None:
         for v in range(1, 6):
             if cols[v - 1].button(str(v), key=f"wz_rrt{v}", use_container_width=True):
                 shot["Rating"] = v
-                go(8)
+                go_step(8)
         back = 5 if str(shot.get("_depth_sense", "")).startswith("In linea") else 6
         wizard_nav(back, "cancel_r", step)
     elif step == 8:
@@ -1550,7 +1550,7 @@ def wizard_range(session_name: str, user: str) -> None:
         for i, opt in enumerate(["Tee", "Fairway"]):
             if (c1 if i == 0 else c2).button(opt, key=f"wz_rlie{i}", use_container_width=True):
                 shot["Lie_Long"] = opt
-                go(10)
+                go_step(10)
         wizard_nav(8, "cancel_r", step)
     elif step == 10:
         section_heading("Distanza dalla buca prima del colpo", "Il numero vero, in metri. Dal tee o dal fairway fino alla buca.")
@@ -1560,7 +1560,7 @@ def wizard_range(session_name: str, user: str) -> None:
                 st.error("La partenza è almeno un metro.")
             else:
                 shot["Hole_Dist_Start_m"] = got
-                go(11)
+                go_step(11)
         if st.button("Annulla inserimento", key="cancel_r"):
             request_reset()
             st.rerun()
@@ -1569,7 +1569,7 @@ def wizard_range(session_name: str, user: str) -> None:
         got = meters_form("wz_rhse", 0.0, 500.0, 1.0, 10)
         if got is not None:
             shot["Hole_Dist_End_m"] = got
-            go(12)
+            go_step(12)
         if st.button("Annulla inserimento", key="cancel_r"):
             request_reset()
             st.rerun()
@@ -1623,7 +1623,7 @@ def wizard_short(session_name: str, user: str) -> None:
                 st.error("Oltre i 50 metri il colpo va nel gioco lungo.")
             else:
                 shot["Start_Dist_m"] = got
-                go(2)
+                go_step(2)
         if st.button("Annulla inserimento", key="cancel_s"):
             request_reset()
             st.rerun()
@@ -1643,7 +1643,7 @@ def wizard_short(session_name: str, user: str) -> None:
                 st.error("La palla non può finire più lontano di dov'è partita.")
             else:
                 shot["End_Dist_m"] = got
-                go(4)
+                go_step(4)
         if st.button("Annulla inserimento", key="cancel_s"):
             request_reset()
             st.rerun()
@@ -1658,7 +1658,7 @@ def wizard_short(session_name: str, user: str) -> None:
             if cols[i % 3].button(opt, key=f"wz_sim{i}", use_container_width=True):
                 shot["Impact"] = opt
                 shot["Curvature"] = ""
-                go(6)
+                go_step(6)
         wizard_nav(4, "cancel_s", step)
     elif step == 6:
         section_heading("Linea", "Rispetto alla buca.")
@@ -1667,8 +1667,8 @@ def wizard_short(session_name: str, user: str) -> None:
                 shot["Direction_LR"] = opt
                 if opt.startswith("Esattamente"):
                     shot["Proximity_Lateral_m"] = 0.0
-                    go(8)
-                go(7)
+                    go_step(8)
+                go_step(7)
         wizard_nav(5, "cancel_s", step)
     elif step == 7:
         side = "destra" if str(shot.get("Direction_LR", "")).startswith("A destra") else "sinistra"
@@ -1676,7 +1676,7 @@ def wizard_short(session_name: str, user: str) -> None:
         got = meters_form("wz_slat", 0.0, 30.0, 0.1, 6)
         if got is not None:
             shot["Proximity_Lateral_m"] = lat_sign(str(shot.get("Direction_LR", "")), got)
-            go(8)
+            go_step(8)
         if st.button("Annulla inserimento", key="cancel_s"):
             request_reset()
             st.rerun()
@@ -1687,8 +1687,8 @@ def wizard_short(session_name: str, user: str) -> None:
                 shot["_depth_sense"] = opt
                 if opt == "In linea":
                     shot["Proximity_Depth_m"] = 0.0
-                    go(10)
-                go(9)
+                    go_step(10)
+                go_step(9)
         back = 6 if str(shot.get("Direction_LR", "")).startswith("Esattamente") else 7
         wizard_nav(back, "cancel_s", step)
     elif step == 9:
@@ -1699,7 +1699,7 @@ def wizard_short(session_name: str, user: str) -> None:
                 str(shot.get("_depth_sense", "In linea")), "In linea"
             )
             shot["Proximity_Depth_m"] = depth_sign(got, sense)
-            go(10)
+            go_step(10)
         if st.button("Annulla inserimento", key="cancel_s"):
             request_reset()
             st.rerun()
@@ -1709,7 +1709,7 @@ def wizard_short(session_name: str, user: str) -> None:
         for v in range(1, 6):
             if cols[v - 1].button(str(v), key=f"wz_sv{v}", use_container_width=True):
                 shot["Rating"] = v
-                go(11)
+                go_step(11)
         back = 8 if str(shot.get("_depth_sense", "")) == "In linea" else 9
         wizard_nav(back, "cancel_s", step)
     elif step == 11:
@@ -1754,7 +1754,7 @@ def wizard_putt(session_name: str, user: str) -> None:
                 st.error("Scrivi la distanza di partenza, maggiore di zero.")
             else:
                 shot["Start_Dist_m"] = got
-                go(1)
+                go_step(1)
         if st.button("Annulla inserimento", key="cancel_p_0"):
             request_reset()
             st.rerun()
@@ -1768,8 +1768,8 @@ def wizard_putt(session_name: str, user: str) -> None:
                     shot["End_Dist_m"] = 0.0
                     shot["Proximity_Depth_m"] = 0.0
                     shot["Direction_LR"] = ""
-                    go(3)
-                go(2)
+                    go_step(3)
+                go_step(2)
         wizard_nav(0, "cancel_p", step)
     elif step == 2:
         start_m = float(shot.get("Start_Dist_m", 3))
@@ -1788,7 +1788,7 @@ def wizard_putt(session_name: str, user: str) -> None:
                 sign = -1.0 if shot.get("_putt_result") == "Corto" else 1.0
                 shot["Proximity_Depth_m"] = sign * got
                 shot["Direction_LR"] = str(shot.get("_putt_result", ""))
-                go(3)
+                go_step(3)
         if st.button("Annulla inserimento", key="cancel_p_2"):
             request_reset()
             st.rerun()
@@ -1804,7 +1804,7 @@ def wizard_putt(session_name: str, user: str) -> None:
             if cols[i].button(opt, key=f"wz_pt{i}", use_container_width=True):
                 shot["Trajectory"] = opt
                 shot["Curvature"] = ""
-                go(5)
+                go_step(5)
         wizard_nav(3, "cancel_p", step)
     elif step == 5:
         section_heading("Voto", "Da 1 a 5.")
@@ -1812,7 +1812,7 @@ def wizard_putt(session_name: str, user: str) -> None:
         for v in range(1, 6):
             if cols[v - 1].button(str(v), key=f"wz_pv{v}", use_container_width=True):
                 shot["Rating"] = v
-                go(6)
+                go_step(6)
         wizard_nav(4, "cancel_p", step)
     elif step == 6:
         section_heading("Reazione", "L'ultimo tocco salva il putt.")
@@ -2725,7 +2725,7 @@ def main() -> None:
 
     user = str(st.session_state["user"])
     if st.session_state.get("post_auth_logo_pending", False):
-        run_post_auth_logo()
+        run_post_auth_logo_step()
         st.session_state["post_auth_logo_pending"] = False
         st.rerun()
 
