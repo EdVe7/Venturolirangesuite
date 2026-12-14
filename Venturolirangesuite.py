@@ -2053,32 +2053,106 @@ def review_panel(user: str, session_name: str) -> None:
 # =============================================================================
 # PDF
 # =============================================================================
+_PDF_TTF = False
+_FONT_CACHE: tuple[str, str] | None = None
+
+
+def _pdf_safe(text: str) -> str:
+    """Se manca il font incorporato, toglie solo i segni che Helvetica non disegna. Le accentate restano."""
+    if _PDF_TTF:
+        return str(text)
+    cleaned = (
+        str(text)
+        .replace("\u2014", "-")
+        .replace("\u2013", "-")
+        .replace("\u2212", "-")
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+        .replace("\u201c", '"')
+        .replace("\u201d", '"')
+        .replace("\u00a0", " ")
+    )
+    return cleaned.encode("latin-1", "replace").decode("latin-1")
+
+
 def _pdf_cell(text: Any, style) -> Any:
     from reportlab.platypus import Paragraph
 
     t = "" if text is None or (isinstance(text, float) and pd.isna(text)) else str(text)
+    try:
+        if t != "" and pd.isna(text):
+            t = ""
+    except (TypeError, ValueError):
+        pass
+    t = _pdf_safe(t)
     t = t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     return Paragraph(t, style)
 
 
 def _register_pdf_fonts() -> tuple[str, str]:
-    from matplotlib import get_data_path
+    """DejaVu se lo trova (cartella fonts, matplotlib o il sistema). Altrimenti Helvetica, senza bloccare il PDF."""
+    global _PDF_TTF, _FONT_CACHE
+    if _FONT_CACHE is not None:
+        return _FONT_CACHE
     from pathlib import Path
+
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
 
-    base = Path(get_data_path()) / "fonts" / "ttf"
-    regular = base / "DejaVuSans.ttf"
-    bold = base / "DejaVuSans-Bold.ttf"
-    pdfmetrics.registerFont(TTFont("DejaVu", str(regular)))
-    pdfmetrics.registerFont(TTFont("DejaVu-Bold", str(bold)))
-    return "DejaVu", "DejaVu-Bold"
+    try:
+        names = set(pdfmetrics.getRegisteredFontNames())
+    except Exception:
+        names = set()
+    if "DejaVu" in names and "DejaVu-Bold" in names:
+        _PDF_TTF = True
+        _FONT_CACHE = ("DejaVu", "DejaVu-Bold")
+        return _FONT_CACHE
+
+    bases: list[Path] = []
+    try:
+        here = Path(__file__).resolve().parent
+        bases.extend([here / "fonts", here])
+    except NameError:
+        pass
+    bases.extend([Path.cwd() / "fonts", Path.cwd()])
+    try:
+        from matplotlib import get_data_path
+
+        bases.append(Path(get_data_path()) / "fonts" / "ttf")
+    except Exception:
+        pass
+    bases.extend(
+        [
+            Path("/usr/share/fonts/truetype/dejavu"),
+            Path("/usr/share/fonts/dejavu"),
+            Path("/usr/share/fonts/TTF"),
+        ]
+    )
+    for base in bases:
+        regular = base / "DejaVuSans.ttf"
+        bold = base / "DejaVuSans-Bold.ttf"
+        if not (regular.is_file() and bold.is_file()):
+            continue
+        try:
+            pdfmetrics.registerFont(TTFont("DejaVu", str(regular)))
+            pdfmetrics.registerFont(TTFont("DejaVu-Bold", str(bold)))
+            _PDF_TTF = True
+            _FONT_CACHE = ("DejaVu", "DejaVu-Bold")
+            return _FONT_CACHE
+        except Exception:
+            continue
+    _PDF_TTF = False
+    _FONT_CACHE = ("Helvetica", "Helvetica-Bold")
+    return _FONT_CACHE
 
 
 def build_review_pdf(df_f: pd.DataFrame, user: str, period: str) -> bytes:
     import matplotlib
 
-    matplotlib.use("Agg")
+    try:
+        matplotlib.use("Agg", force=True)
+    except Exception:
+        pass
     import matplotlib.pyplot as plt
     from reportlab.lib import colors as rl_colors
     from reportlab.lib.enums import TA_CENTER
@@ -2181,13 +2255,23 @@ def build_review_pdf(df_f: pd.DataFrame, user: str, period: str) -> bytes:
     )
     story: list[Any] = []
 
-    def fig_image(fig: Any, width_cm: float):
+    def fig_image(fig: Any, width_cm: float, max_height_cm: float | None = None):
         img_buf = io.BytesIO()
         fig.savefig(img_buf, format="png", dpi=140, bbox_inches="tight", facecolor=WHITE)
         plt.close(fig)
         raw = img_buf.getvalue()
-        w_px, h_px = struct.unpack(">II", raw[16:24])
-        height_cm = width_cm * (h_px / max(w_px, 1))
+        try:
+            w_px, h_px = struct.unpack(">II", raw[16:24])
+        except Exception:
+            w_px, h_px = 1, 1
+        if w_px <= 0 or h_px <= 0:
+            w_px, h_px = 1, 1
+        height_cm = width_cm * (h_px / w_px)
+        # Stesso grafico, solo rimpicciolito se non entra nel foglio. Altrimenti reportlab interrompe tutto il PDF.
+        if max_height_cm is not None and height_cm > max_height_cm:
+            scale = max_height_cm / height_cm
+            width_cm *= scale
+            height_cm = max_height_cm
         img_buf.seek(0)
         img = RLImage(img_buf, width=width_cm * cm, height=height_cm * cm)
         img.hAlign = "CENTER"
@@ -2195,7 +2279,7 @@ def build_review_pdf(df_f: pd.DataFrame, user: str, period: str) -> bytes:
 
     def add_bullets(items: list[str]) -> None:
         for it in items:
-            story.append(Paragraph("·  " + it, note))
+            story.append(Paragraph(_pdf_safe("·  " + it), note))
         story.append(Spacer(1, 0.12 * cm))
 
     def add_table(headers: list[str], rows: list[list[Any]]) -> None:
@@ -2263,10 +2347,10 @@ def build_review_pdf(df_f: pd.DataFrame, user: str, period: str) -> bytes:
             cells = []
             heights = []
             for series, title, caption in chunk:
-                img, h_cm = fig_image(pie_figure(series, title), 8.0)
-                block = [Paragraph(title, h3), Paragraph(caption, note), img]
+                img, h_cm = fig_image(pie_figure(series, title), 8.0, max_height_cm=10.0)
+                block = [Paragraph(_pdf_safe(title), h3), Paragraph(_pdf_safe(caption), note), img]
                 cells.append(block)
-                heights.append(h_cm + 1.6)
+                heights.append(h_cm + 2.2)
             while len(cells) % 2 == 1:
                 cells.append("")
             row_h = []
@@ -2275,7 +2359,8 @@ def build_review_pdf(df_f: pd.DataFrame, user: str, period: str) -> bytes:
                 h2 = heights[r + 1] if r + 1 < len(heights) else 0
                 row_h.append(max(h1, h2))
             rows = [cells[r:r + 2] for r in range(0, len(cells), 2)]
-            if sum(row_h) > 23.5 and len(rows) == 2:
+            split_rows = sum(row_h) > 22.8 and len(rows) == 2
+            if split_rows:
                 rows = [rows[0]]
                 leftover = chunk[2:]
                 ready = ready[:i] + chunk[:2] + leftover + ready[i + 4:]
@@ -2289,7 +2374,7 @@ def build_review_pdf(df_f: pd.DataFrame, user: str, period: str) -> bytes:
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
             ]))
             story.append(tbl)
-            i += 2 if sum(row_h) > 23.5 else 4
+            i += 2 if split_rows else 4
             if i < len(ready):
                 story.append(PageBreak())
 
@@ -2328,7 +2413,7 @@ def build_review_pdf(df_f: pd.DataFrame, user: str, period: str) -> bytes:
         ax.set_title("Posizione finale per bastone", fontsize=12, color=BLACK)
         ax.grid(color="#E6E6E6", lw=0.6)
         ax.legend(title="Bastone", fontsize=7, frameon=True, loc="best")
-        img, _ = fig_image(fig, 16.6)
+        img, _ = fig_image(fig, 16.6, max_height_cm=19.0)
         story.append(img)
 
     def add_short_scatter(dsec: pd.DataFrame) -> None:
@@ -2373,7 +2458,7 @@ def build_review_pdf(df_f: pd.DataFrame, user: str, period: str) -> bytes:
         ax.set_ylabel("Errore di profondità (m)    − corto    + lungo")
         ax.grid(color="#E6E6E6", lw=0.6)
         ax.legend(fontsize=7, frameon=True, loc="best", title="Fascia di partenza")
-        img, _ = fig_image(fig, 16.2)
+        img, _ = fig_image(fig, 16.2, max_height_cm=18.5)
         story.append(img)
 
     def add_sg_page() -> None:
@@ -2403,7 +2488,7 @@ def build_review_pdf(df_f: pd.DataFrame, user: str, period: str) -> bytes:
             else:
                 ax.tick_params(axis="x", labelsize=8)
             fig.tight_layout()
-            img, _ = fig_image(fig, 16.8)
+            img, _ = fig_image(fig, 16.8, max_height_cm=6.0)
             story.append(img)
             story.append(Spacer(1, 0.15 * cm))
 
@@ -2677,8 +2762,12 @@ def pdf_panel(user: str, session_name: str) -> None:
             st.session_state["pdf_name"] = _pdf_filename(user, period)
             st.session_state["pdf_key"] = f"{user}|{period}"
             st.success("PDF pronto. Scaricalo qui sotto.")
-        except ImportError:
-            st.error("Per il PDF servono reportlab e matplotlib, già previsti nei requisiti. Il foglio non viene toccato.")
+        except ModuleNotFoundError as exc:
+            st.error(
+                "Il PDF non è uscito perché manca una libreria. "
+                "Nei requisiti servono reportlab, matplotlib e pillow, poi va rifatto il deploy. "
+                f"Dettaglio: {exc}"
+            )
             brand_footer()
             return
         except Exception as exc:
