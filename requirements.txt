@@ -4,5 +4,6 @@ numpy
 plotly
 matplotlib
 reportlab
+pillow
 git+https://github.com/streamlit/gsheets-connection.git@main
 
